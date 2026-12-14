@@ -1260,7 +1260,7 @@ function makeCanvas(w, h) { var c = document.createElement("canvas"); c.width = 
 function toTex(c, srgb) {
   var t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 8);
+  t.anisotropy = Math.min(isTouch ? 8 : 16, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 8);
   if (srgb !== false && THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
@@ -3586,15 +3586,17 @@ var pPoints = new THREE.Points(pGeo, new THREE.PointsMaterial({
   depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
 pPoints.frustumCulled = false;
 scene.add(pPoints);
-var pCursor = 0;
+var pCursor = 0, pAlive = 0;
+var _pColA = new THREE.Color(), _pColB = new THREE.Color();
 function spawnParticles(x, y, z, count, opts) {
   opts = opts || {};
   var n = Math.min(240, Math.max(1, Math.round(count * particleScale)));
-  var colA = new THREE.Color(opts.color !== undefined ? opts.color : 0xffa02a);
-  var colB = new THREE.Color(opts.color2 !== undefined ? opts.color2 : opts.color !== undefined ? opts.color : 0xff5a1a);
+  var colA = _pColA.setHex(opts.color !== undefined ? opts.color : 0xffa02a);
+  var colB = _pColB.setHex(opts.color2 !== undefined ? opts.color2 : opts.color !== undefined ? opts.color : 0xff5a1a);
   var speed = opts.speed || 8, life = opts.life || 0.8;
   for (var i = 0; i < n; i++) {
     var idx = pCursor; pCursor = (pCursor + 1) % P_N;
+    if (pLife[idx] <= 0) pAlive++;
     pPos[idx * 3] = x + rand(-0.3, 0.3) * (opts.spread || 1);
     pPos[idx * 3 + 1] = y + rand(-0.3, 0.3) * (opts.spread || 1);
     pPos[idx * 3 + 2] = z + rand(-0.3, 0.3) * (opts.spread || 1);
@@ -3613,10 +3615,11 @@ function spawnParticles(x, y, z, count, opts) {
   }
 }
 function updateParticles(dt) {
+  if (pAlive <= 0) return; /* idle: no scan, no 62KB buffer re-upload */
   for (var i = 0; i < P_N; i++) {
     if (pLife[i] <= 0) continue;
     pLife[i] -= dt;
-    if (pLife[i] <= 0) { pPos[i * 3 + 1] = -200; pCol[i * 3] = pCol[i * 3 + 1] = pCol[i * 3 + 2] = 0; continue; }
+    if (pLife[i] <= 0) { pAlive--; pPos[i * 3 + 1] = -200; pCol[i * 3] = pCol[i * 3 + 1] = pCol[i * 3 + 2] = 0; continue; }
     var dragF = Math.max(0, 1 - pDrag[i] * dt);
     pVel[i * 3] *= dragF; pVel[i * 3 + 2] *= dragF;
     pVel[i * 3 + 1] = pVel[i * 3 + 1] * dragF - pGrav[i] * dt;
@@ -3728,13 +3731,14 @@ function updateDebris(dt) {
   for (var i = 0; i < D_N; i++) {
     var d = debris[i];
     if (d.life <= 0) continue;
-    any = true;
     d.life -= dt;
     if (d.life <= 0) {
+      any = true;
       dummy.position.set(0, -50, 0); dummy.scale.set(0.001, 0.001, 0.001);
       dummy.updateMatrix(); debrisMesh.setMatrixAt(i, dummy.matrix);
       continue;
     }
+    if (d.rest > 0 && d.life >= 0.7) continue; /* settled: matrix already final */
     if (d.rest <= 0) {
       d.vy -= 26 * dt;
       d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt;
@@ -3751,6 +3755,7 @@ function updateDebris(dt) {
         }
       }
     }
+    any = true;
     var shrink = d.life < 0.7 ? d.life / 0.7 : 1;
     dummy.position.set(d.x, d.y, d.z);
     dummy.rotation.set(d.rx, d.ry, d.rz);
@@ -3871,6 +3876,7 @@ function spawnScorch(pos, normal, size) {
   m.lookAt(tmpV.copy(pos).add(normal));
   m.rotateZ(rand(0, 6.28));
   m.scale.set(size, size, 1);
+  m.updateMatrix();
 }
 
 /* persistent fire/smoke emitters */
@@ -4312,18 +4318,60 @@ function updateDestroyedFrac() {
 var chainQueue = [];
 var explodeDepth = 0;
 var collapsesThisFrame = 0;
-function queueChain(fn) { if (chainQueue.length < 260) chainQueue.push(fn); }
+function queueChain(fn) { if (chainQueue.length - chainHead < 260) chainQueue.push(fn); }
+var chainHead = 0;
 function processChainQueue() {
   var budget = 5, start = performance.now();
-  while (chainQueue.length && budget-- > 0 && performance.now() - start < 7) {
-    var fn = chainQueue.shift();
+  while (chainHead < chainQueue.length && budget-- > 0 && performance.now() - start < 7) {
+    var fn = chainQueue[chainHead++];
     try { fn(); } catch (e) { /* one bad link must not kill the frame */ }
   }
+  if (chainHead >= chainQueue.length) { chainQueue.length = 0; chainHead = 0; }
+  else if (chainHead > 64) { chainQueue.splice(0, chainHead); chainHead = 0; }
+}
+/* Static spatial grid over buildings (they never move in x/z): point and
+   radius queries touch only nearby buildings instead of scanning all 64.
+   Cell lists stay in building order, and radius results are re-sorted by
+   index, so hit/damage order is identical to the old full scans. */
+var BGRID_CELL = 23, bGrid = {}, bGridStamp = 0;
+(function buildBuildingGrid() {
+  buildings.forEach(function (b, bi) {
+    b._gi = bi; b._gs = 0;
+    var hw = b.w * 0.72 + 2.5, hd = b.d * 0.72 + 2.5; /* covers mapScaleXZ + pad */
+    var x0 = Math.floor((b.x - hw) / BGRID_CELL), x1 = Math.floor((b.x + hw) / BGRID_CELL);
+    var z0 = Math.floor((b.z - hd) / BGRID_CELL), z1 = Math.floor((b.z + hd) / BGRID_CELL);
+    for (var gx = x0; gx <= x1; gx++) for (var gz = z0; gz <= z1; gz++) {
+      var k = gx + "," + gz;
+      (bGrid[k] || (bGrid[k] = [])).push(b);
+    }
+  });
+})();
+var _nearOut = [];
+function buildingsNear(x, z, r) {
+  _nearOut.length = 0;
+  var stamp = ++bGridStamp;
+  var x0 = Math.floor((x - r) / BGRID_CELL), x1 = Math.floor((x + r) / BGRID_CELL);
+  var z0 = Math.floor((z - r) / BGRID_CELL), z1 = Math.floor((z + r) / BGRID_CELL);
+  for (var gx = x0; gx <= x1; gx++) for (var gz = z0; gz <= z1; gz++) {
+    var cell = bGrid[gx + "," + gz];
+    if (!cell) continue;
+    for (var i = 0; i < cell.length; i++) {
+      var b = cell[i];
+      if (b._gs === stamp) continue;
+      b._gs = stamp;
+      if (Math.abs(b.x - x) <= r + b.w * 0.72 && Math.abs(b.z - z) <= r + b.d * 0.72)
+        _nearOut.push(b);
+    }
+  }
+  _nearOut.sort(function (a, b2) { return a._gi - b2._gi; });
+  return _nearOut;
 }
 function buildingAt(x, y, z, pad) {
   pad = pad || 0;
-  for (var i = 0; i < buildings.length; i++) {
-    var b = buildings[i];
+  var cell = bGrid[Math.floor(x / BGRID_CELL) + "," + Math.floor(z / BGRID_CELL)];
+  if (!cell) return null;
+  for (var i = 0; i < cell.length; i++) {
+    var b = cell[i];
     if (b.state !== "alive") continue;
     var bw2 = b.w * (b.mapScaleXZ || 1), bd2 = b.d * (b.mapScaleXZ || 1);
     if (Math.abs(x - b.x) <= bw2 / 2 + pad && Math.abs(z - b.z) <= bd2 / 2 + pad && y >= 0 && y <= b.h * (b.mapScaleY || 1) + pad) return b;
@@ -4512,7 +4560,7 @@ function hurtPlayer(dmg) {
   }
   G.hp -= dmg * (G.armorMul || 1);
   G.lastHurt = G.playTime;
-  el.damage.style.opacity = clamp(0.35 + dmg * 0.05, 0.35, 0.95);
+  damageFade = clamp(0.35 + dmg * 0.05, 0.35, 0.95); el.damage.style.opacity = damageFade;
   G.shake = Math.min(1.3, G.shake + 0.28);
   sfx.hit();
   if (G.hp <= 0) {
@@ -4547,8 +4595,8 @@ function explodeAtInner(x, y, z, radius, damage, opts) {
   var pd = Math.hypot(x - G.x, z - G.z);
   G.shake = Math.min(1.5, G.shake + clamp(radius * 1.5 / (pd + 9), 0.04, 0.75) * (reducedMotion ? 0.4 : 1));
   G.fovKick = Math.min(6, G.fovKick + clamp(radius * 2.2 / (pd + 10), 0, 2.6));
-  /* AoE */
-  buildings.forEach(function (b) {
+  /* AoE (spatial grid candidates, original building order) */
+  buildingsNear(x, z, radius + 2.5).forEach(function (b) {
     if (b.state !== "alive") return;
     var dx = clamp(x, b.x - b.w / 2, b.x + b.w / 2) - x;
     var dz = clamp(z, b.z - b.d / 2, b.z + b.d / 2) - z;
@@ -5320,27 +5368,38 @@ function updateLightning(dt) {
 
 /* ================= aiming ================= */
 var aim = { point: new THREE.Vector3(0, 4, -40), kind: "none", building: null, car: null, drone: null, turret: null, boss: false, dist: 60 };
+/* allocation-free slab test (called ~130x/frame from computeAim) */
 function rayAABB(ox, oy, oz, dx, dy, dz, b, pad) {
   pad = pad || 0;
-  var tmin = 0, tmax = 1e9;
-  var bw3 = b.w * (b.mapScaleXZ || 1), bd3 = b.d * (b.mapScaleXZ || 1);
-  var mins = [b.x - bw3 / 2 - pad, -pad, b.z - bd3 / 2 - pad];
-  var maxs = [b.x + bw3 / 2 + pad, b.h * (b.mapScaleY || 1) + pad, b.z + bd3 / 2 + pad];
-  var o = [ox, oy, oz], d = [dx, dy, dz];
-  for (var i = 0; i < 3; i++) {
-    if (Math.abs(d[i]) < 1e-8) {
-      if (o[i] < mins[i] || o[i] > maxs[i]) return -1;
-    } else {
-      var t1 = (mins[i] - o[i]) / d[i], t2 = (maxs[i] - o[i]) / d[i];
-      if (t1 > t2) { var tmp = t1; t1 = t2; t2 = tmp; }
-      tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2);
-      if (tmin > tmax) return -1;
-    }
+  var tmin = 0, tmax = 1e9, t1, t2, tmp;
+  var hw = b.w * (b.mapScaleXZ || 1) / 2 + pad, hd = b.d * (b.mapScaleXZ || 1) / 2 + pad;
+  var top = b.h * (b.mapScaleY || 1) + pad;
+  if (Math.abs(dx) < 1e-8) { if (ox < b.x - hw || ox > b.x + hw) return -1; }
+  else {
+    t1 = (b.x - hw - ox) / dx; t2 = (b.x + hw - ox) / dx;
+    if (t1 > t2) { tmp = t1; t1 = t2; t2 = tmp; }
+    if (t1 > tmin) tmin = t1; if (t2 < tmax) tmax = t2;
+    if (tmin > tmax) return -1;
+  }
+  if (Math.abs(dy) < 1e-8) { if (oy < -pad || oy > top) return -1; }
+  else {
+    t1 = (-pad - oy) / dy; t2 = (top - oy) / dy;
+    if (t1 > t2) { tmp = t1; t1 = t2; t2 = tmp; }
+    if (t1 > tmin) tmin = t1; if (t2 < tmax) tmax = t2;
+    if (tmin > tmax) return -1;
+  }
+  if (Math.abs(dz) < 1e-8) { if (oz < b.z - hd || oz > b.z + hd) return -1; }
+  else {
+    t1 = (b.z - hd - oz) / dz; t2 = (b.z + hd - oz) / dz;
+    if (t1 > t2) { tmp = t1; t1 = t2; t2 = tmp; }
+    if (t1 > tmin) tmin = t1; if (t2 < tmax) tmax = t2;
+    if (tmin > tmax) return -1;
   }
   return tmin;
 }
+var _aimDir = new THREE.Vector3();
 function computeAim() {
-  var dir = new THREE.Vector3();
+  var dir = _aimDir;
   camera.getWorldDirection(dir);
   var o = camera.position;
   var best = 190, kind = "none", hitB = null, hitC = null, hitD = null;
@@ -6347,8 +6406,9 @@ function updateCars(dt) {
     }
     /* stop for rubble / collapsed building ahead */
     var probeX = c.x + aheadX * 7, probeZ = c.z + aheadZ * 7;
-    for (var bi = 0; bi < buildings.length; bi++) {
-      var b = buildings[bi];
+    var nearB = buildingsNear(probeX, probeZ, 2);
+    for (var bi = 0; bi < nearB.length; bi++) {
+      var b = nearB[bi];
       if (b.state === "rubble" && Math.abs(probeX - b.x) < b.w / 2 + 1 && Math.abs(probeZ - b.z) < b.d / 2 + 1) {
         speedTarget = Math.min(speedTarget, 2.5);
         break;
@@ -6575,7 +6635,7 @@ function updatePlayer(dt) {
   G.z = clamp(G.z, -CITY_LIMIT, CITY_LIMIT);
   /* building collision (circle vs AABB) */
   var R = 2.05;
-  buildings.forEach(function (b) {
+  buildingsNear(G.x, G.z, 30).forEach(function (b) {
     if (b.state !== "alive") return;
     var bw4 = b.w * (b.mapScaleXZ || 1), bd4 = b.d * (b.mapScaleXZ || 1);
     var cx = clamp(G.x, b.x - bw4 / 2, b.x + bw4 / 2);
@@ -7449,7 +7509,10 @@ function updateCompass() {
     updateCompass._t = G.time;
   }
   var offset = -(deg * pxPerDeg) - 360 * pxPerDeg + updateCompass._w / 2 - 14;
-  compassStrip.style.transform = "translateX(" + offset.toFixed(1) + "px)";
+  if (Math.abs(offset - (updateCompass._off || 0)) > 0.05) {
+    updateCompass._off = offset;
+    compassStrip.style.transform = "translateX(" + offset.toFixed(1) + "px)";
+  }
 }
 
 /* ================= maps / missions / turrets / boss ================= */
@@ -8420,6 +8483,93 @@ var mapPropGroups = {};
   Object.keys(mapPropGroups).forEach(function (k) { mapPropGroups[k].visible = false; });
 })();
 
+
+/* ================= static geometry merge (perf) =================
+   Backdrop skylines, landmark props and street-life stalls are hundreds of
+   individual static meshes sharing a handful of materials. Bake each
+   group's opaque meshes into one merged mesh per material (identical
+   triangles, materials, shadow flags) and freeze static matrices so the
+   renderer stops re-walking/recomposing them every frame. Transparent
+   pieces (beams, searchlight cones) and the animated Vegas rings are left
+   untouched to preserve draw order and motion exactly. */
+var perfStats = { staticMeshesBefore: 0, staticMeshesAfter: 0, frozenObjects: 0 };
+function mergeStaticGroup(root, exclude) {
+  if (!root || !THREE.BufferGeometryUtils || !THREE.BufferGeometryUtils.mergeGeometries) return;
+  root.updateMatrixWorld(true);
+  var invRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  var buckets = {}, order = [], singles = [];
+  root.traverse(function (o) {
+    if (o === root) return;
+    if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh) {
+      var mat = o.material;
+      var det = o.matrixWorld.determinant();
+      if (!mat || Array.isArray(mat) || mat.transparent || det <= 0 ||
+          (exclude && exclude.indexOf(o) !== -1)) { singles.push(o); return; }
+      var attrs = Object.keys(o.geometry.attributes).sort().join("+");
+      var key = mat.uuid + "|" + attrs + "|" + (o.castShadow ? 1 : 0) +
+        (o.receiveShadow ? 1 : 0) + "|" + o.renderOrder + "|" + (o.visible ? 1 : 0);
+      if (!buckets[key]) { buckets[key] = { mat: mat, items: [] }; order.push(key); }
+      buckets[key].items.push(o);
+    }
+  });
+  order.forEach(function (key) {
+    var bucket = buckets[key], items = bucket.items;
+    perfStats.staticMeshesBefore += items.length;
+    if (items.length < 2) { singles.push(items[0]); perfStats.staticMeshesAfter += 1; return; }
+    var geos = items.map(function (o) {
+      var g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+      g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(invRoot, o.matrixWorld));
+      return g;
+    });
+    var merged = null;
+    try { merged = THREE.BufferGeometryUtils.mergeGeometries(geos, false); } catch (e) { merged = null; }
+    geos.forEach(function (g) { if (g !== merged) g.dispose(); });
+    if (!merged) { items.forEach(function (o) { singles.push(o); }); perfStats.staticMeshesAfter += items.length; return; }
+    var mesh = new THREE.Mesh(merged, bucket.mat);
+    mesh.castShadow = items[0].castShadow;
+    mesh.receiveShadow = items[0].receiveShadow;
+    mesh.renderOrder = items[0].renderOrder;
+    mesh.visible = items[0].visible;
+    mesh.matrixAutoUpdate = false;
+    mesh.updateMatrix();
+    root.add(mesh);
+    items.forEach(function (o) { if (o.parent) o.parent.remove(o); });
+    perfStats.staticMeshesAfter += 1;
+  });
+  /* freeze every remaining static transform in the group */
+  root.traverse(function (o) {
+    if (o === root) return;
+    if (exclude && exclude.indexOf(o) !== -1) return;
+    if (o.isMesh || o.isPoints || o.isGroup) {
+      o.matrixAutoUpdate = false;
+      o.updateMatrix();
+      perfStats.frozenObjects++;
+    }
+  });
+}
+(function mergeStaticWorld() {
+  Object.keys(backdropGroups).forEach(function (k) { mergeStaticGroup(backdropGroups[k], null); });
+  Object.keys(mapPropGroups).forEach(function (k) {
+    var g = mapPropGroups[k];
+    mergeStaticGroup(g, (g.userData && g.userData.rings) || null);
+  });
+  mergeStaticGroup(streetLifeGroup, null);
+  /* other never-moving transforms: ground, sky dome, instanced prop fields,
+     static point clouds. Instance/attribute data still updates normally;
+     only the (identity) object matrix stops being recomposed. */
+  [ground, backdropGround, sky].forEach(function (o) {
+    if (o) { o.matrixAutoUpdate = false; o.updateMatrix(); perfStats.frozenObjects++; }
+  });
+  scene.traverse(function (o) {
+    if (o.isInstancedMesh || o.isPoints) {
+      o.matrixAutoUpdate = false;
+      o.updateMatrix();
+      perfStats.frozenObjects++;
+    }
+  });
+  scorches.forEach(function (m) { m.matrixAutoUpdate = false; m.updateMatrix(); });
+})();
+
 /* weather particles per map */
 var weatherMode = null;
 var weatherPoints = null;
@@ -8443,25 +8593,33 @@ var weatherVel = null;
   weatherPoints.visible = false;
   scene.add(weatherPoints);
 })();
+var WEATHER_CFG = {
+  rain: { col: 0x9fd4ff, op: 0.65, fall: 34, drift: 3, size: 0.3 },
+  mist: { col: 0xd8e2e4, op: 0.3, fall: 1.6, drift: 2.2, size: 1.5 },
+  dust: { col: 0xd8c49a, op: 0.42, fall: 3.2, drift: 6.5, size: 0.42 }
+};
+var _weatherApplied = null;
 function updateWeather(dt) {
   if (!weatherMode || !weatherPoints.visible) return;
-  var cfg = weatherMode === "rain" ? { col: 0x9fd4ff, op: 0.65, fall: 34, drift: 3, size: 0.3 }
-    : weatherMode === "mist" ? { col: 0xd8e2e4, op: 0.3, fall: 1.6, drift: 2.2, size: 1.5 }
-    : { col: 0xd8c49a, op: 0.42, fall: 3.2, drift: 6.5, size: 0.42 };
-  weatherPoints.material.color.setHex(cfg.col);
-  weatherPoints.material.opacity = cfg.op;
-  weatherPoints.material.size = cfg.size;
-  var pos = weatherPoints.geometry.attributes.position;
-  for (var i = 0; i < pos.count; i++) {
-    var y = pos.getY(i) - cfg.fall * weatherVel[i] * dt;
-    var x = pos.getX(i) + cfg.drift * dt;
+  var cfg = WEATHER_CFG[weatherMode] || WEATHER_CFG.dust;
+  if (_weatherApplied !== weatherMode) {
+    _weatherApplied = weatherMode;
+    weatherPoints.material.color.setHex(cfg.col);
+    weatherPoints.material.opacity = cfg.op;
+    weatherPoints.material.size = cfg.size;
+  }
+  var pos = weatherPoints.geometry.attributes.position, arr = pos.array;
+  var fall = cfg.fall * dt, drift = cfg.drift * dt;
+  var xHi = G.x + 58, xLo = G.x - 58, zHi = G.z + 58, zLo = G.z - 58;
+  for (var i = 0, vi = 0, n = pos.count * 3; i < n; i += 3, vi++) {
+    var y = arr[i + 1] - fall * weatherVel[vi];
+    var x = arr[i] + drift;
     if (y < 0) y = 42;
-    if (x > G.x + 58) x = G.x - 58;
-    pos.setY(i, y);
-    pos.setX(i, x);
-    var z = pos.getZ(i);
-    if (z < G.z - 58) pos.setZ(i, G.z + 58);
-    if (z > G.z + 58) pos.setZ(i, G.z - 58);
+    if (x > xHi) x = xLo;
+    arr[i + 1] = y;
+    arr[i] = x;
+    if (arr[i + 2] < zLo) arr[i + 2] = zHi;
+    else if (arr[i + 2] > zHi) arr[i + 2] = zLo;
   }
   pos.needsUpdate = true;
 }
@@ -10613,22 +10771,43 @@ function tryMechUpgrade(key) {
 
 /* ================= HUD / minimap ================= */
 var hudT = 0;
+/* write DOM only when the rendered value actually changed (HUD ticks ~11x/s) */
+function setText(elm, v) { if (elm && elm._t !== v) { elm._t = v; elm.textContent = v; } }
+function setWidth(elm, v) { if (elm && elm._w !== v) { elm._w = v; elm.style.width = v; } }
+var _moneyEl = null, _skillSub = null, _mechSub = null;
+function hudSubEls() {
+  if (_skillSub) return;
+  _moneyEl = document.getElementById("moneyVal");
+  _skillSub = skillEls.map(function (wEl) {
+    return { num: wEl.querySelector(".cdnum"), pips: wEl.querySelector(".pips"),
+      scost: wEl.querySelector(".scost"), plus: wEl.querySelector(".plus"),
+      sname: wEl.querySelector(".sname") };
+  });
+  _mechSub = mechUpgEls.map(function (mEl) {
+    return { key: mEl.getAttribute("data-m"), mp: mEl.querySelector(".mu-pips"),
+      mcost: mEl.querySelector(".mu-cost") };
+  });
+}
 function updateHUD(dt, force) {
   hudT -= dt;
   if (hudT > 0 && !force) return;
   hudT = 0.09;
-  el.score.textContent = fmt(G.score);
-  var mv = document.getElementById("moneyVal"); if (mv) mv.textContent = "$" + fmt(G.money);
+  hudSubEls();
+  setText(el.score, fmt(G.score));
+  if (_moneyEl) setText(_moneyEl, "$" + fmt(G.money));
   var pct = G.destroyedFrac * 100;
-  el.destroyPct.textContent = pct.toFixed(1) + "%";
-  el.destroyFill.style.width = pct.toFixed(1) + "%";
-  el.kills.textContent = G.buildingsDown;
-  var starEls = el.stars.children;
-  for (var i = 0; i < 5; i++) starEls[i].className = i < G.stars ? "on" : "";
-  el.stars.className = G.stars >= 4 ? "hot" : "";
+  setText(el.destroyPct, pct.toFixed(1) + "%");
+  setWidth(el.destroyFill, pct.toFixed(1) + "%");
+  setText(el.kills, String(G.buildingsDown));
+  if (el.stars._n !== G.stars) {
+    el.stars._n = G.stars;
+    var starEls = el.stars.children;
+    for (var i = 0; i < 5; i++) starEls[i].className = i < G.stars ? "on" : "";
+    el.stars.className = G.stars >= 4 ? "hot" : "";
+  }
   var mins = Math.floor(G.clockMin) % (24 * 60);
   var hh = Math.floor(mins / 60), mm = mins % 60;
-  el.clock.textContent = (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm + " · " + t(currentMap().name);
+  setText(el.clock, (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm + " · " + t(currentMap().name));
   var buffHtml = "";
   if (G.shieldT > 0) buffHtml += '<span class="buff-chip shield">' + t("护盾 ") + Math.ceil(G.shieldT) + 's</span>';
   if (G.overT > 0) buffHtml += '<span class="buff-chip over">' + t("超载 ") + Math.ceil(G.overT) + 's</span>';
@@ -10636,33 +10815,33 @@ function updateHUD(dt, force) {
   if (G.cdT > 0) buffHtml += '<span class="buff-chip cd">' + t("CD降低 ") + Math.ceil(G.cdT) + 's</span>';
   if (G.speedT > 0) buffHtml += '<span class="buff-chip speed">' + t("疾风加速 ") + Math.ceil(G.speedT) + 's</span>';
   if (el.buffs._html !== buffHtml) { el.buffs.innerHTML = buffHtml; el.buffs._html = buffHtml; }
-  el.hpFill.style.width = clamp(G.hp, 0, 100) + "%";
-  el.hpNum.textContent = Math.ceil(G.hp);
-  el.enFill.style.width = clamp(G.energy / (G.energyMax || 100) * 100, 0, 100) + "%";
-  el.enNum.textContent = Math.floor(G.energy);
+  setWidth(el.hpFill, clamp(G.hp, 0, 100).toFixed(1) + "%");
+  setText(el.hpNum, String(Math.ceil(G.hp)));
+  setWidth(el.enFill, clamp(G.energy / (G.energyMax || 100) * 100, 0, 100).toFixed(1) + "%");
+  setText(el.enNum, String(Math.floor(G.energy)));
   if (el.xpFill) {
-    el.xpFill.style.width = clamp((G.xp || 0) / xpNext(G.level || 1) * 100, 0, 100) + "%";
-    el.xpNum.textContent = "Lv." + (G.level || 1);
+    setWidth(el.xpFill, clamp((G.xp || 0) / xpNext(G.level || 1) * 100, 0, 100).toFixed(1) + "%");
+    setText(el.xpNum, "Lv." + (G.level || 1));
   }
   document.body.classList.toggle("lowhp", G.state === "playing" && G.hp < 30);
   /* combo */
   if (G.combo >= 3 && G.comboTimer > 0) {
     el.comboBox.classList.add("show");
-    el.comboVal.textContent = "×" + comboMult().toFixed(1);
-    el.comboFill.style.width = clamp(G.comboTimer / 3.2 * 100, 0, 100) + "%";
+    setText(el.comboVal, "×" + comboMult().toFixed(1));
+    setWidth(el.comboFill, clamp(G.comboTimer / 3.2 * 100, 0, 100).toFixed(1) + "%");
   } else el.comboBox.classList.remove("show");
   /* target info + crosshair state */
-  el.crosshair.className = (aim.kind === "drone" || aim.kind === "boss") ? "enemy" : aim.locked ? "lock" : "";
-  el.crosshair.id = "crosshair";
+  var chCls = (aim.kind === "drone" || aim.kind === "boss") ? "enemy" : aim.locked ? "lock" : "";
+  if (el.crosshair._c !== chCls) { el.crosshair._c = chCls; el.crosshair.className = chCls; el.crosshair.id = "crosshair"; }
   var lockTag = aim.locked ? t("◎ 已锁定 ") : "";
   if (aim.building) {
-    el.targetInfo.textContent = lockTag + (aim.building.isTower ? t("地标塔楼") : t("建筑")) +
-      t(" · 结构 ") + Math.max(0, Math.round(aim.building.hp / aim.building.maxhp * 100)) + "%";
-  } else if (aim.car) el.targetInfo.textContent = lockTag + t("车辆");
-  else if (aim.drone) el.targetInfo.textContent = lockTag + t("警用无人机");
-  else if (aim.turret) el.targetInfo.textContent = lockTag + t("炮塔");
-  else if (aim.boss) el.targetInfo.textContent = lockTag + "BOSS · " + bossDisplayName();
-  else el.targetInfo.textContent = "";
+    setText(el.targetInfo, lockTag + (aim.building.isTower ? t("地标塔楼") : t("建筑")) +
+      t(" · 结构 ") + Math.max(0, Math.round(aim.building.hp / aim.building.maxhp * 100)) + "%");
+  } else if (aim.car) setText(el.targetInfo, lockTag + t("车辆"));
+  else if (aim.drone) setText(el.targetInfo, lockTag + t("警用无人机"));
+  else if (aim.turret) setText(el.targetInfo, lockTag + t("炮塔"));
+  else if (aim.boss) setText(el.targetInfo, lockTag + "BOSS · " + bossDisplayName());
+  else setText(el.targetInfo, "");
   /* skill buttons: cooldown + lock state + gold + unlock/upgrade badge */
   var SKILL_LABELS = [t("基础连发 · 4能量"), t("点按 · 24能量"), t("点按连锁 · 18能量"), t("大招 · 30能量"),
     (LANG === "en" ? "◆ Exclusive · " : "◆ 专属 · ") + currentHero().sig.energy + (LANG === "en" ? " energy" : "能量")];
@@ -10690,19 +10869,21 @@ function updateHUD(dt, force) {
     else if (i === 3) { remain = Math.max(0, G.novaCd); total = 4.2 * Math.pow(0.9, G.wpnLvl[3]); }
     else if (i === 4) { remain = Math.max(0, G.sigCd); total = currentHero().sig.cd * Math.pow(0.92, G.wpnLvl[4]); }
     if (locked) remain = 0;
-    wEl.style.setProperty("--cd", clamp(remain / total, 0, 1).toFixed(3));
-    var num = wEl.querySelector(".cdnum");
+    var cdV = clamp(remain / total, 0, 1).toFixed(3);
+    if (wEl._cd !== cdV) { wEl._cd = cdV; wEl.style.setProperty("--cd", cdV); }
+    var sub = _skillSub[i];
+    var num = sub.num;
     var numTxt = remain > 0.45 ? String(Math.ceil(remain)) : "";
     if (num.textContent !== numTxt) num.textContent = numTxt;
-    var pips = wEl.querySelector(".pips");
+    var pips = sub.pips;
     var pipTxt = locked ? t("未解锁") : "●".repeat(G.wpnLvl[i]) + "○".repeat(5 - G.wpnLvl[i]);
     if (pips.textContent !== pipTxt) pips.textContent = pipTxt;
-    var scost = wEl.querySelector(".scost");
+    var scost = sub.scost;
     var scostTxt = locked
       ? (i === 4 ? sigGateLabel() : t("解锁 ") + fmtCost(currentHero().unlockCost[i]))
       : SKILL_LABELS[i] + (nextCost === null ? " · MAX" : " · ↑" + fmtCost(nextCost));
     if (scost.textContent !== scostTxt) scost.textContent = scostTxt;
-    var plus = wEl.querySelector(".plus");
+    var plus = sub.plus;
     if (plus) {
       if (plus.textContent !== "+") plus.textContent = "+";
       plus.title = nextCost === null ? "MAX" : (locked ? t("解锁 ") : t("升级")) + fmtCost(nextCost);
@@ -10713,21 +10894,21 @@ function updateHUD(dt, force) {
     var noEn = !locked && G.energy < cost;
     wEl.classList.toggle("locked", locked);
     wEl.classList.toggle("basic", i === 0); /* plasma is every hero's basic */
-    if (i === 4 && wEl.querySelector(".sname").textContent !== skillDisplayName(4)) updateSigButton();
+    if (i === 4 && sub.sname && sub.sname.textContent !== skillDisplayName(4)) updateSigButton();
     wEl.classList.toggle("afford", locked && afford);
     wEl.classList.toggle("noenergy", noEn);
     wEl.classList.toggle("ready-glow", !locked && remain <= 0 && !noEn);
     wEl.classList.toggle("held", !!G.skillHeld[i]);
   });
   /* mech passive upgrade chips */
-  mechUpgEls.forEach(function (mEl) {
-    var key = mEl.getAttribute("data-m");
+  mechUpgEls.forEach(function (mEl, mi2) {
+    var key = _mechSub[mi2].key;
     var mc = mechNextCost(key);
     var mAfford = mc !== null && G.money >= mc;
-    var mp = mEl.querySelector(".mu-pips");
+    var mp = _mechSub[mi2].mp;
     var mpTxt = "●".repeat(G.mechLvl[key]) + "○".repeat(5 - G.mechLvl[key]);
     if (mp.textContent !== mpTxt) mp.textContent = mpTxt;
-    var mcost = mEl.querySelector(".mu-cost");
+    var mcost = _mechSub[mi2].mcost;
     var mcTxt = mc === null ? "MAX" : "+" + fmtCost(mc);
     if (mcost.textContent !== mcTxt) mcost.textContent = mcTxt;
     mEl.classList.toggle("afford", mAfford);
@@ -10736,39 +10917,48 @@ function updateHUD(dt, force) {
   drawMinimap();
 }
 var mmCtx = el.minimap.getContext("2d");
+/* minimap static layer (blocks/streets/shape) is pre-rendered once per map
+   and blitted; only the moving markers redraw each HUD tick */
+var _mmStatic = null, _mmStaticMap = null;
 function drawMinimap() {
   var S = 276, half = S / 2, scale = half / 128;
   var g = mmCtx;
-  g.clearRect(0, 0, S, S);
-  g.fillStyle = "#141824";
-  g.fillRect(0, 0, S, S);
-  /* blocks */
-  g.fillStyle = "#232838";
-  BLOCK_C.forEach(function (bx) {
-    BLOCK_C.forEach(function (bz) {
-      g.fillRect(half + (bx - 16.5) * scale, half + (bz - 16.5) * scale, 33 * scale, 33 * scale);
+  if (!_mmStatic || _mmStaticMap !== G.mapId) {
+    _mmStaticMap = G.mapId;
+    if (!_mmStatic) { _mmStatic = document.createElement("canvas"); _mmStatic.width = _mmStatic.height = S; }
+    var gs = _mmStatic.getContext("2d");
+    gs.clearRect(0, 0, S, S);
+    gs.fillStyle = "#141824";
+    gs.fillRect(0, 0, S, S);
+    /* blocks */
+    gs.fillStyle = "#232838";
+    BLOCK_C.forEach(function (bx) {
+      BLOCK_C.forEach(function (bz) {
+        gs.fillRect(half + (bx - 16.5) * scale, half + (bz - 16.5) * scale, 33 * scale, 33 * scale);
+      });
     });
-  });
-  /* streets glow lines */
-  g.strokeStyle = "rgba(255,196,120,.28)";
-  g.lineWidth = 1.4;
-  STREET.forEach(function (s) {
-    g.beginPath(); g.moveTo(half + s * scale, 0); g.lineTo(half + s * scale, S); g.stroke();
-    g.beginPath(); g.moveTo(0, half + s * scale); g.lineTo(S, half + s * scale); g.stroke();
-  });
-  /* playable shape outline (non-square per map) */
-  var poly = mapShape(G.mapId);
-  g.beginPath();
-  poly.forEach(function (pt, pi) {
-    var mx = half + pt[0] * scale, my = half + pt[1] * scale;
-    if (pi === 0) g.moveTo(mx, my); else g.lineTo(mx, my);
-  });
-  g.closePath();
-  g.fillStyle = "rgba(53,216,255,.07)";
-  g.fill();
-  g.strokeStyle = "rgba(255,210,60,.85)";
-  g.lineWidth = 2;
-  g.stroke();
+    /* streets glow lines */
+    gs.strokeStyle = "rgba(255,196,120,.28)";
+    gs.lineWidth = 1.4;
+    STREET.forEach(function (s) {
+      gs.beginPath(); gs.moveTo(half + s * scale, 0); gs.lineTo(half + s * scale, S); gs.stroke();
+      gs.beginPath(); gs.moveTo(0, half + s * scale); gs.lineTo(S, half + s * scale); gs.stroke();
+    });
+    /* playable shape outline (non-square per map) */
+    var poly = mapShape(G.mapId);
+    gs.beginPath();
+    poly.forEach(function (pt, pi) {
+      var mx = half + pt[0] * scale, my = half + pt[1] * scale;
+      if (pi === 0) gs.moveTo(mx, my); else gs.lineTo(mx, my);
+    });
+    gs.closePath();
+    gs.fillStyle = "rgba(53,216,255,.07)";
+    gs.fill();
+    gs.strokeStyle = "rgba(255,210,60,.85)";
+    gs.lineWidth = 2;
+    gs.stroke();
+  }
+  g.drawImage(_mmStatic, 0, 0);
   /* obstacles */
   g.fillStyle = "#ffb03c";
   obstacles.forEach(function (o) {
@@ -10903,7 +11093,7 @@ function resetCity() {
   });
   emitters.length = 0;
   scorches.forEach(function (s) { s.visible = false; });
-  for (var i = 0; i < P_N; i++) { pLife[i] = 0; pPos[i * 3 + 1] = -200; }
+  for (var i = 0; i < P_N; i++) { pLife[i] = 0; pPos[i * 3 + 1] = -200; } pAlive = 0;
   smokes.forEach(function (s) { s.life = 0; s.sprite.visible = false; });
   arcPool.forEach(function (a) { a.life = 0; a.mesh.visible = false; });
   boltPool.forEach(function (b) { b.life = 0; b.glow.visible = false; b.core.visible = false; });
@@ -10937,7 +11127,7 @@ function resetGame() {
   G.energy = G.energyMax || 100; G.plasmaCount = 0; G.teslaCd = 0; G.railT = 0;
   teslaQueue.length = 0;
   airdrops.forEach(function (a) { disposeGroup(a.grp); }); airdrops.length = 0;
-  chainQueue.length = 0;
+  chainQueue.length = 0; chainHead = 0;
   boss.active = false; boss.shieldHp = 0; boss.weakT = 0; boss.enraged = false; boss.mode = "chase";
   if (boss.group) boss.group.visible = false;
   if (boss.bubble) boss.bubble.visible = boss.bubbleWire.visible = false;
@@ -11358,13 +11548,17 @@ function applyQuality(tier) {
   if (composer) composer.setPixelRatio(DPR);
   onResize();
 }
-function updateQuality(dt) {
+function updateQuality(dtRaw) {
   if (SOFTWARE_GL) return;
+  var dt = Math.min(dtRaw, 0.25); /* real frame time; sim dt is capped and hid hitches */
   fpsAcc += dt; fpsFrames++; fpsTimer += dt;
-  if (fpsTimer < 1.6) return;
+  if (fpsTimer < 1.2) return;
   var avg = fpsFrames / fpsAcc;
   fpsAcc = 0; fpsFrames = 0; fpsTimer = 0;
-  if (avg < 42 && qualityTier > 0) { applyQuality(qualityTier - 1); upStreak = 0; }
+  if (avg < 45 && qualityTier > 0) {
+    applyQuality(Math.max(0, qualityTier - (avg < 30 ? 2 : 1)));
+    upStreak = 0;
+  }
   else if (avg > 57 && qualityTier < 2) {
     upStreak++;
     if (upStreak >= 4) { applyQuality(qualityTier + 1); upStreak = 0; }
@@ -11392,6 +11586,7 @@ window.addEventListener("orientationchange", function () {
 
 /* ================= main loop ================= */
 var lastT = performance.now();
+var damageFade = 0;
 var longFrameStreak = 0, frameErrors = 0, lastFrameAt = performance.now();
 var shadowTick = 0;
 var clockHudT = 0;
@@ -11520,12 +11715,16 @@ function frame(now) {
         c.position.x += dt * (1.1 + (i % 5) * 0.22);
         if (c.position.x > 620) c.position.x = -620;
       });
-      el.damage.style.opacity = Math.max(0, parseFloat(el.damage.style.opacity || 0) - dt * 1.7);
+      if (damageFade > 0) { damageFade = Math.max(0, damageFade - dt * 1.7); el.damage.style.opacity = damageFade; }
       updateHUD(dt);
-      updateQuality(dt);
+      updateQuality(dtRaw);
     }
     shadowTick -= dt;
-    if (shadowTick <= 0) { shadowTick = SOFTWARE_GL ? 1.6 : (isTouch ? 0.42 : 0.28); renderer.shadowMap.needsUpdate = true; }
+    if (shadowTick <= 0) {
+      shadowTick = SOFTWARE_GL ? 1.6
+        : (G.state === "playing" || G.state === "dying") ? (isTouch ? 0.42 : 0.28) : 1.2;
+      renderer.shadowMap.needsUpdate = true;
+    }
     /* render fallback ladder: composer -> direct -> lower quality -> no
        shadows. A render throw must never leave a frozen/blank canvas. */
     try {
@@ -11554,7 +11753,7 @@ function frame(now) {
        Recovered hiccups go to the feed, not the scary 渲染出错 banner. */
     frameErrors++;
     clearSkillHolds();
-    chainQueue.length = 0;
+    chainQueue.length = 0; chainHead = 0;
     explodeDepth = 0;
     joy.active = false; lookDrag.active = false;
     if (frameErrors === 2 && qualityTier > 0) applyQuality(qualityTier - 1);
@@ -11576,7 +11775,7 @@ setInterval(function () {
   if (gap > 4000 && G.state === "playing") {
     /* main thread was blocked / tab was suspended: unstick everything */
     clearSkillHolds();
-    chainQueue.length = 0;
+    chainQueue.length = 0; chainHead = 0;
     explodeDepth = 0;
     joy.active = false; joy.x = 0; joy.y = 0; lookDrag.active = false;
     if (joyBase) joyBase.style.display = "none";
@@ -11608,7 +11807,22 @@ window.__CITYBREAKER__ = { G: G, MISSIONS: MISSIONS, boss: boss, buildings: buil
   HEROES: HEROES, applyHero: applyHero, currentHero: currentHero, setMenuStep: setMenuStep,
   mechParts: mechParts, damageTurret: damageTurret,
   renderState: function () { return { contextLost: contextLost, contextLostCount: contextLostCount,
-    composerBroken: composerBroken, renderErrors: renderErrors, qualityTier: qualityTier, DPR: DPR }; } };
+    composerBroken: composerBroken, renderErrors: renderErrors, qualityTier: qualityTier, DPR: DPR }; },
+  perf: function () { return { drawCalls: renderer.info.render.calls,
+    triangles: renderer.info.render.triangles, programs: renderer.info.programs.length,
+    geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
+    staticMeshesBefore: perfStats.staticMeshesBefore,
+    staticMeshesAfter: perfStats.staticMeshesAfter,
+    frozenObjects: perfStats.frozenObjects, particlesAlive: pAlive }; } };
+/* freeze transforms of instanced/point fields built after the static merge
+   (roof kit, decals, canopy, boundary): identity matrices, data untouched */
+scene.traverse(function (o) {
+  if ((o.isInstancedMesh || o.isPoints) && o.matrixAutoUpdate) {
+    o.matrixAutoUpdate = false;
+    o.updateMatrix();
+    perfStats.frozenObjects++;
+  }
+});
 loadProgress();
 resetGame();
 setState("title");
