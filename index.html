@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MakerCode — Minigames</title>
+<meta name="description" content="MakerCode minigames: free browser games. Play CITYBREAKER, a mech city-destruction game across 9 world cities.">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0b0e17;color:#e8ecf4;min-height:100vh}
+  header{padding:28px 5vw 8px;display:flex;align-items:center;gap:14px}
+  .logo{font-size:28px;font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,#37e0ff,#ff4d6d);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tag{color:#8b94a7;font-size:14px}
+  .hero{margin:24px 5vw;border-radius:18px;overflow:hidden;background:linear-gradient(120deg,#141a2e,#1d1030 55%,#2e0f1e);border:1px solid #26304d;display:grid;grid-template-columns:1.2fr 1fr;min-height:340px}
+  .hero-text{padding:44px}
+  .kicker{color:#37e0ff;letter-spacing:4px;font-size:12px;font-weight:700}
+  h1{font-size:52px;font-weight:900;margin:10px 0 4px}
+  h1 span{color:#ff4d6d}
+  .sub{color:#aab4c8;line-height:1.6;margin:14px 0 22px;max-width:520px}
+  .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+  .tags i{font-style:normal;background:#1c2440;border:1px solid #2c3860;padding:5px 12px;border-radius:999px;font-size:12px;color:#c6d0e4}
+  .play{display:inline-block;background:linear-gradient(90deg,#37e0ff,#2b8cff);color:#04121f;font-weight:900;font-size:18px;padding:15px 44px;border-radius:12px;text-decoration:none;box-shadow:0 8px 30px rgba(55,224,255,.35)}
+  .play:hover{filter:brightness(1.12)}
+  .hero-art{background:radial-gradient(circle at 70% 30%,rgba(255,77,109,.45),transparent 55%),radial-gradient(circle at 30% 80%,rgba(55,224,255,.4),transparent 55%),linear-gradient(160deg,#101736,#0b0e17);display:flex;align-items:center;justify-content:center;font-size:120px}
+  section{padding:10px 5vw 40px}
+  h2{font-size:20px;letter-spacing:2px;margin:18px 0 16px;color:#c6d0e4}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+  .card{background:#121830;border:1px solid #232c4a;border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}
+  .card:hover{transform:translateY(-4px);border-color:#37e0ff}
+  .thumb{height:160px;display:flex;align-items:center;justify-content:center;font-size:72px;background:radial-gradient(circle at 60% 40%,rgba(255,77,109,.5),transparent 60%),linear-gradient(140deg,#18204a,#0d1226)}
+  .card-body{padding:18px}
+  .card h3{font-size:20px;margin-bottom:6px}
+  .card p{color:#93a0b8;font-size:14px;line-height:1.55}
+  .meta{margin-top:14px;display:flex;justify-content:space-between;align-items:center}
+  .free{color:#5eeaa0;font-weight:800}
+  .btn{background:#1c2a52;color:#9fd8ff;padding:8px 18px;border-radius:8px;font-weight:700;font-size:14px}
+  .soon{opacity:.55}
+  footer{padding:26px 5vw;color:#66718a;font-size:13px;border-top:1px solid #1a2138;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  @media(max-width:760px){.hero{grid-template-columns:1fr}.hero-art{min-height:180px;font-size:84px}h1{font-size:38px}.hero-text{padding:28px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">MAKERCODE</div>
+  <div class="tag">Minigames · free in your browser</div>
+</header>
+
+<div class="hero">
+  <div class="hero-text">
+    <div class="kicker">FEATURED · MECH CITY DESTRUCTION</div>
+    <h1>CITY<span>BREAKER</span></h1>
+    <p class="sub">Pick a wind, fire, thunder, lightning or rain mech, drop into 9 iconic world cities — New York, Tokyo, Paris, London, Dubai, Shanghai, Las Vegas, Hong Kong, Rio — and raze them. Earn cash, unlock skills, level up, and face each city's boss.</p>
+    <div class="tags"><i>Action</i><i>Destruction</i><i>5 Heroes</i><i>9 Cities</i><i>Boss Fights</i><i>Phone + PC</i><i>EN / 中文</i></div>
+    <a class="play" href="./citybreaker/">▶ PLAY FREE</a>
+  </div>
+  <div class="hero-art">🤖</div>
+</div>
+
+<section>
+  <h2>ALL GAMES</h2>
+  <div class="grid">
+    <a class="card" href="./citybreaker/">
+      <div class="thumb">🏙️</div>
+      <div class="card-body">
+        <h3>CITYBREAKER</h3>
+        <p>Mech city destruction across 9 world landmarks. Five elemental robots, exclusive signature moves, mid-run bosses chasing you down.</p>
+        <div class="meta"><span class="free">FREE</span><span class="btn">Play</span></div>
+      </div>
+    </a>
+    <div class="card soon">
+      <div class="thumb">🎮</div>
+      <div class="card-body">
+        <h3>Next Game</h3>
+        <p>More minigames are on the way. Each new game gets its own folder and a card here.</p>
+        <div class="meta"><span class="free">COMING SOON</span><span class="btn">Soon</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© MakerCode — made with ♥ and Three.js</span>
+  <span>Runs 100% in your browser · No download · No sign-up</span>
+</footer>
+</body>
+</html>
