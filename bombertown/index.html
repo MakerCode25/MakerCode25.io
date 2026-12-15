@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
-<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>Bomber Town</title>
 <script>
 /* Host detection: the ~90px bottom reserve exists only for the Muse app's
@@ -292,14 +292,48 @@
   .bigBtn:active { transform:translateY(5px); box-shadow:0 3px 0 #b93a2c,0 12px 24px rgba(185,58,44,.4), inset 0 3px 0 rgba(255,255,255,.5); }
   .bigBtn.green { background:linear-gradient(180deg,#5cc46e,#2f9e4f); box-shadow:0 8px 0 #1d6b34,0 20px 38px rgba(29,107,52,.45), inset 0 3px 0 rgba(255,255,255,.5); }
   .bigBtn.green:active { box-shadow:0 3px 0 #1d6b34,0 12px 24px rgba(29,107,52,.4), inset 0 3px 0 rgba(255,255,255,.5); }
-  .howto { background:rgba(255,255,255,.88); backdrop-filter:blur(8px); border:2px solid #fff; border-radius:18px;
-    box-shadow:0 10px 28px rgba(23,61,42,.25); padding:10px 18px; font-size:13px; font-weight:800; color:#33604a;
-    text-align:center; line-height:1.65; max-width:min(560px,94vw); }
-  .howto b { color:#14532d; }
+  /* title cover: the 3D town + heroes are the artwork, so the overlay is
+     just logo, PLAY/CONTINUE and small buttons over a soft top/bottom
+     scrim; instructions live in the How to play popup, never on the cover */
+  #titleOverlay::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:linear-gradient(180deg, rgba(10,45,70,.30), transparent 27%),
+               linear-gradient(0deg, rgba(10,40,25,.36), transparent 36%); }
+  .menuRow { display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; }
+  #btnHowto, #btnDeleteSave { min-height:44px; padding:0 22px; font-size:15px; }
+  #titleCorners { position:fixed; z-index:41; display:flex; gap:8px;
+    top:calc(10px + env(safe-area-inset-top,0px));
+    left:calc(10px + env(safe-area-inset-left,0px)); }
   .bestLine { font-weight:900; color:#fff; text-shadow:0 2px 8px rgba(0,0,0,.5); letter-spacing:.08em; font-size:14px; }
   #saveInfo { background:rgba(20,83,45,.45); border:1.5px solid rgba(255,255,255,.55);
     border-radius:999px; padding:4px 16px; font-size:12.5px; }
-  body.has-save .howto { display:none; }
+  /* how-to-play popup: compact icon rows, scrolls if the stage is short */
+  #howtoCard { width:min(480px,94vw); text-align:left; padding:20px 22px 18px; }
+  #howtoCard h2 { text-align:center; font-size:30px; margin-bottom:8px; }
+  .howRow { display:flex; align-items:center; gap:12px; padding:7px 2px; }
+  .howRow + .howRow { border-top:1.5px solid #e3efe6; }
+  .howIco { flex:0 0 38px; width:38px; height:38px; border-radius:12px; display:flex;
+    align-items:center; justify-content:center; color:#fff;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.45), 0 4px 10px rgba(0,0,0,.18); }
+  .howIco svg { width:23px; height:23px; }
+  .howTxt { font-size:14.5px; font-weight:800; color:#2c5540; line-height:1.35; }
+  .howTxt b { color:#14532d; }
+  #howtoCard .btnCol { margin-top:14px; }
+  @media (orientation:landscape) and (max-height:560px) {
+    #titleOverlay { padding-top:calc(12px + env(safe-area-inset-top,0px)); }
+    #howtoCard { padding:14px 18px 12px; width:min(560px,94vw); }
+    #howtoCard h2 { font-size:24px; margin-bottom:4px; }
+    /* two columns so all rows + Close fit a short landscape stage */
+    #howtoRows { display:grid; grid-template-columns:1fr 1fr; column-gap:16px; }
+    .howRow { padding:5px 2px; }
+    .howRow + .howRow { border-top:none; }
+    .howRow:nth-child(5) { grid-column:span 2; }
+    .howIco { flex-basis:32px; width:32px; height:32px; border-radius:10px; }
+    .howIco svg { width:19px; height:19px; }
+    .howTxt { font-size:13px; }
+    #howtoCard .btnCol { margin-top:10px; }
+    #btnHowtoClose { min-height:44px; font-size:19px; }
+    #btnHowto, #btnDeleteSave { min-height:40px; font-size:14px; padding:0 18px; }
+  }
 
   /* character select: live 3D heroes on stage, compact selector below */
   #selectOverlay { justify-content:flex-start;
@@ -537,7 +571,21 @@
     body:not(.portrait-mode) .gameLogo .t1 { font-size:clamp(34px,calc((100dvh - var(--host-bottom))*0.086),62px); }
     body:not(.portrait-mode) .gameLogo .tag { font-size:clamp(12px,calc((100dvh - var(--host-bottom))*0.03),16px); margin-top:4px; }
     body:not(.portrait-mode) .menuCol { gap:8px; }
-    body:not(.portrait-mode) .howto { max-width:min(620px,calc((100dvh - var(--host-bottom))*0.92)); font-size:12px; line-height:1.5; padding:8px 16px; }
+    body:not(.portrait-mode) #titleCorners { top:10px; left:10px; }
+    body:not(.portrait-mode) #howtoCard { width:min(560px,calc((100dvh - var(--host-bottom))*0.92));
+      max-height:92dvw; padding:14px 18px 12px; }
+    body:not(.portrait-mode) #howtoCard h2 { font-size:24px; margin-bottom:4px; }
+    body:not(.portrait-mode) #howtoRows { display:grid; grid-template-columns:1fr 1fr; column-gap:16px; }
+    body:not(.portrait-mode) .howRow { padding:5px 2px; }
+    body:not(.portrait-mode) .howRow + .howRow { border-top:none; }
+    body:not(.portrait-mode) .howRow:nth-child(5) { grid-column:span 2; }
+    body:not(.portrait-mode) .howIco { flex-basis:32px; width:32px; height:32px; border-radius:10px; }
+    body:not(.portrait-mode) .howIco svg { width:19px; height:19px; }
+    body:not(.portrait-mode) .howTxt { font-size:13px; }
+    body:not(.portrait-mode) #howtoCard .btnCol { margin-top:10px; }
+    body:not(.portrait-mode) #btnHowtoClose { min-height:44px; font-size:19px; }
+    body:not(.portrait-mode) #btnHowto,
+    body:not(.portrait-mode) #btnDeleteSave { min-height:40px; font-size:14px; padding:0 18px; }
     body:not(.portrait-mode) .bigBtn { min-height:52px; font-size:23px; }
     body:not(.portrait-mode) .card { width:min(420px,calc((100dvh - var(--host-bottom))*0.92)); max-height:92dvw; padding:18px 24px; }
     /* hero select: short-landscape layout (stage left, panel right) */
@@ -660,10 +708,27 @@
     <button class="bigBtn green hidden" id="btnContinue" type="button" data-i18n="continueGame">CONTINUE</button>
     <div class="bestLine hidden" id="saveInfo"></div>
     <button class="bigBtn" id="btnPlay" type="button" data-i18n="play">PLAY</button>
-    <button class="ghostBtn hidden" id="btnDeleteSave" type="button" data-i18n="deleteSave">Delete Save</button>
-    <div class="howto" id="howto"></div>
+    <div class="menuRow">
+      <button class="ghostBtn" id="btnHowto" type="button" data-i18n="howtoBtn">How to play</button>
+      <button class="ghostBtn hidden" id="btnDeleteSave" type="button" data-i18n="deleteSave">Delete Save</button>
+    </div>
   </div>
 </section>
+
+<div id="titleCorners" class="hidden">
+  <button class="iconBtn" id="btnLangT" type="button" aria-label="Language">中文</button>
+  <button class="iconBtn" id="btnMuteT" type="button" aria-label="Sound"></button>
+</div>
+
+<div class="dimOverlay hidden" id="howtoOverlay">
+  <div class="card" id="howtoCard" role="dialog" aria-modal="true" aria-labelledby="howtoTitle">
+    <h2 id="howtoTitle" data-i18n="howtoTitle">How to Play</h2>
+    <div id="howtoRows"></div>
+    <div class="btnCol">
+      <button class="bigBtn green" id="btnHowtoClose" type="button" data-i18n="close">Close</button>
+    </div>
+  </div>
+</div>
 
 <section class="overlay hidden" id="selectOverlay">
   <div class="selectTitle" data-i18n="choose">CHOOSE YOUR HERO</div>
@@ -792,7 +857,15 @@ var STR = {
     gameOver:"Game Over", retry:"PLAY AGAIN", changeHero:"Change Hero", newBest:"NEW BEST!",
     levelReached:"LEVEL REACHED", monstersBlasted:"MONSTERS BLASTED", bestLevel:"BEST LEVEL",
     bomb:"BOMB", special:"SPECIAL", skill:"SKILL", landscape:"LANDSCAPE", continueGame:"CONTINUE", deleteSave:"Delete Save", saveDeleted:"Save deleted", saved:"Saved",
-    howto:"<b>Move</b> joystick / WASD &nbsp;·&nbsp; <b>Bomb</b> button / Space<br><b>Special bomb</b> Q &nbsp;·&nbsp; <b>Skill</b> E &nbsp;·&nbsp; Blast blocks to find the hidden exit door, clear every monster, then enter the door to advance! Careful: blasting the revealed door spawns more monsters.<br><b>Camera</b> two-finger drag / pinch, mouse drag / wheel, or the camera buttons.<br>Boss every 3 levels. 3 lives: death sends you back to spawn and wipes your powerups. How far can you go?",
+    howtoBtn:"How to play", howtoTitle:"How to Play", close:"Close",
+    howtoRows:[
+      "<b>Move</b> — joystick / WASD",
+      "<b>Bomb</b> — BOMB button / Space. Blast crates &amp; monsters!",
+      "<b>Special bomb</b> — SPECIAL button / Q, your hero's unique bomb",
+      "<b>Skill</b> — SKILL button / E: dash, shield, kick &amp; more",
+      "<b>Goal</b> — blast blocks to find the hidden exit door, clear every monster, then enter it. Blasting the revealed door spawns more monsters!",
+      "<b>Boss</b> every 3 levels",
+      "<b>3 lives</b> — death sends you back to spawn and wipes your powerups"],
     best:"BEST LEVEL {n}", levelN:"LEVEL {n}", bossStage:"BOSS STAGE!", clear:"STAGE CLEAR!",
     clearSub:"Next level coming up...", bossName:"KING MUSHROOM", bossSub:"Blast the boss with your bombs!",
     bossNames:["KING MUSHROOM","ICE GOLEM","VOLCANO DRAGON","CANDY WITCH","THUNDER ROBOT"],
@@ -823,7 +896,15 @@ var STR = {
     gameOver:"游戏结束", retry:"再来一局", changeHero:"换个英雄", newBest:"新纪录！",
     levelReached:"到达关卡", monstersBlasted:"消灭怪物", bestLevel:"最高关卡",
     bomb:"炸弹", special:"特殊", skill:"技能", landscape:"横屏", continueGame:"继续游戏", deleteSave:"删除存档", saveDeleted:"存档已删除", saved:"已保存",
-    howto:"<b>移动</b> 摇杆 / WASD &nbsp;·&nbsp; <b>放炸弹</b> 按钮 / 空格<br><b>特殊炸弹</b> Q &nbsp;·&nbsp; <b>技能</b> E &nbsp;·&nbsp; 炸开障碍物找出隐藏的出口门，杀光所有怪物，再进门过关！小心：炸到已出现的出口门会涌出更多怪物。<br><b>镜头</b> 双指拖动旋转 / 捏合缩放，鼠标拖动 / 滚轮，或用镜头按钮。<br>每 3 关有 Boss。3 条命：死了回起点复活，道具全部清零。你能撑到第几关？",
+    howtoBtn:"玩法说明", howtoTitle:"玩法说明", close:"关闭",
+    howtoRows:[
+      "<b>移动</b> — 摇杆 / WASD",
+      "<b>放炸弹</b> — 炸弹按钮 / 空格，炸木箱和怪物！",
+      "<b>特殊炸弹</b> — 特殊按钮 / Q，英雄专属炸弹",
+      "<b>技能</b> — 技能按钮 / E：冲刺、护盾、踢弹等",
+      "<b>目标</b> — 炸开障碍物找出隐藏的出口门，杀光所有怪物，再进门过关。炸到已出现的出口门会涌出更多怪物！",
+      "<b>Boss</b> — 每 3 关一个",
+      "<b>3 条命</b> — 死了回起点复活，道具全部清零"],
     best:"最高关卡 {n}", levelN:"第 {n} 关", bossStage:"BOSS 关！", clear:"过关啦！",
     clearSub:"下一关马上来...", bossName:"蘑菇大王", bossSub:"用炸弹把它炸翻！",
     bossNames:["蘑菇大王","冰霜巨像","火山巨龙","糖果女巫","雷霆机器人"],
@@ -4159,6 +4240,7 @@ window.addEventListener("keydown",function(e){
   keys[k]=true;
   if (["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(k)>=0) e.preventDefault();
   audio();
+  if (howtoOpen()&&(k==="escape"||k==="enter"||k===" ")){ closeHowto(); return; }
   if (STATE==="playing"){
     if (k===" "||k==="j") placeBomb(false);
     else if (k==="q"||k==="k") placeBomb(true);
@@ -4434,12 +4516,32 @@ function updateCdButtons(){
   }
   cdWasSpecial=player.specialCd; cdWasSkill=player.skillCd;
 }
+/* how-to-play popup rows: icon chip + one short line each */
+var HOWTO_ICONS=[
+  {bg:"#2f9e4f",svg:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5l3.2 4.2h-6.4zM12 21.5l-3.2-4.2h6.4zM2.5 12l4.2-3.2v6.4zM21.5 12l-4.2 3.2v-6.4z"/><circle cx="12" cy="12" r="2.1"/></svg>'},
+  {bg:"#f0563f",svg:null}, /* bomb icon filled in below (ICONS) */
+  {bg:"#8b5cf6",svg:null}, /* mega */
+  {bg:"#3f8fd2",svg:null}, /* bolt */
+  {bg:"#14b8a6",svg:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h11A1.5 1.5 0 0 1 19 4.5V21"/><path d="M3 21h18"/><circle cx="15.6" cy="12" r="1.3" fill="#fff" stroke="none"/></svg>'},
+  {bg:"#e4574d",svg:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M3 8.5 7.5 12 12 5l4.5 7L21 8.5 19.4 18H4.6z"/><rect x="4.6" y="19.2" width="14.8" height="2.3" rx="1.15"/></svg>'},
+  {bg:"#ff6fa5",svg:null}  /* heart */
+];
+function buildHowto(){
+  HOWTO_ICONS[1].svg=ICONS.bomb; HOWTO_ICONS[2].svg=ICONS.mega;
+  HOWTO_ICONS[3].svg=ICONS.bolt; HOWTO_ICONS[6].svg=ICONS.heart;
+  $("howtoRows").innerHTML=T("howtoRows").map(function(txt,i){
+    var ic=HOWTO_ICONS[i]||HOWTO_ICONS[0];
+    return '<div class="howRow"><div class="howIco" style="background:'+ic.bg+'">'+ic.svg+
+      '</div><div class="howTxt">'+txt+"</div></div>";
+  }).join("");
+}
 function applyLang(){
   document.querySelectorAll("[data-i18n]").forEach(function(el){
     el.textContent=T(el.getAttribute("data-i18n"));
   });
-  $("howto").innerHTML=T("howto");
+  buildHowto();
   $("btnLang").textContent=LANG==="en"?"中文":"EN";
+  $("btnLangT").textContent=LANG==="en"?"中文":"EN";
   document.documentElement.lang=LANG==="en"?"en":"zh-CN";
   buildHeroSelect();
   styleActionButtons();
@@ -4449,12 +4551,29 @@ function applyLang(){
     $("titleBest").classList.remove("hidden");
   }
 }
-$("btnLang").addEventListener("click",function(){
+function toggleLang(){
   LANG=LANG==="en"?"zh":"en"; SFX.click(); applyLang(); saveSettings();
-});
-function updateMuteBtn(){ $("btnMute").innerHTML=muted?ICONS.soundOff:ICONS.soundOn; bgmVolume(); }
-$("btnMute").addEventListener("click",function(){
+}
+$("btnLang").addEventListener("click",toggleLang);
+$("btnLangT").addEventListener("click",toggleLang);
+function updateMuteBtn(){
+  var ic=muted?ICONS.soundOff:ICONS.soundOn;
+  $("btnMute").innerHTML=ic; $("btnMuteT").innerHTML=ic; bgmVolume();
+}
+function toggleMute(){
   muted=!muted; updateMuteBtn(); if (!muted) SFX.click(); saveSettings();
+}
+$("btnMute").addEventListener("click",toggleMute);
+$("btnMuteT").addEventListener("click",toggleMute);
+/* how-to-play popup (title cover only) */
+function howtoOpen(){ return !$("howtoOverlay").classList.contains("hidden"); }
+function closeHowto(){ $("howtoOverlay").classList.add("hidden"); }
+$("btnHowto").addEventListener("click",function(){
+  audio(); SFX.click(); $("howtoOverlay").classList.remove("hidden");
+});
+$("btnHowtoClose").addEventListener("click",function(){ SFX.click(); closeHowto(); });
+$("howtoOverlay").addEventListener("click",function(e){
+  if (e.target===$("howtoOverlay")) closeHowto();
 });
 
 
@@ -4626,6 +4745,8 @@ function showTitle(){
   layoutTitleHeroes(false);
   if (typeof shieldBubble!=="undefined") shieldBubble.visible=false;
   $("titleOverlay").classList.remove("hidden");
+  $("titleCorners").classList.remove("hidden");
+  $("howtoOverlay").classList.add("hidden");
   $("selectOverlay").classList.add("hidden");
   $("hud").classList.add("hidden");
   $("objective").classList.add("hidden");
@@ -4639,6 +4760,8 @@ function showSelect(){
   STATE="select"; camMode="select";
   SFX.click();
   $("titleOverlay").classList.add("hidden");
+  $("titleCorners").classList.add("hidden");
+  $("howtoOverlay").classList.add("hidden");
   $("selectOverlay").classList.remove("hidden");
   $("overOverlay").classList.add("hidden");
   buildHeroSelect();
@@ -4672,6 +4795,8 @@ function startRun(fromSave){
   playerModel.rotation.y=Math.PI/2;
   styleActionButtons();
   $("titleOverlay").classList.add("hidden");
+  $("titleCorners").classList.add("hidden");
+  $("howtoOverlay").classList.add("hidden");
   $("selectOverlay").classList.add("hidden");
   $("overOverlay").classList.add("hidden");
   $("pauseOverlay").classList.add("hidden");
