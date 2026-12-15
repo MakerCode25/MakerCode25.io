@@ -4,9 +4,34 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
-<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
 <title>Bomber Town</title>
+<script>
+/* Host detection: the ~90px bottom reserve exists only for the Muse app's
+   tab bar overlaying the physical bottom of the screen. In a standalone
+   browser (Safari/Chrome on the published site) there is no such bar, so
+   reserving it leaves an empty green band — fill the full viewport there.
+   Embedded signals: framed (Muse web iframe), Muse in the UA, Android
+   WebView ("; wv)"), or an iOS in-app WKWebView (standalone Safari/Chrome/
+   Firefox on iOS all carry a "Safari/" token; in-app webviews do not).
+   A host-injected --bottom-padding is re-checked in the main script. */
+(function(){
+  var embedded=false;
+  try{ embedded = window.self!==window.top; }catch(e){ embedded=true; }
+  var ua=navigator.userAgent||"";
+  if (!embedded){
+    if (/Muse|Anthropic/i.test(ua)) embedded=true;
+    else if (/; wv\)/.test(ua)) embedded=true;
+    else if (/(iPhone|iPad|iPod)/.test(ua) && /AppleWebKit/.test(ua) && !/Safari\//.test(ua)) embedded=true;
+  }
+  window.__hostEmbedded=embedded;
+  window.__hostBottom=embedded?90:0;
+  document.documentElement.classList.add(embedded?"host-embedded":"host-standalone");
+  document.documentElement.style.setProperty("--host-bottom",(embedded?90:0)+"px");
+})();
+</script>
 <style>
+  :root { --host-bottom:0px; } /* set to 90px by host detection when embedded in Muse */
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin:0; height:100%; overflow:hidden; }
   body {
@@ -413,19 +438,22 @@
   }
   @media (orientation:portrait) and (max-width:700px) {
     #btnLandscape { display:flex; }
-    /* The host already insets the webview below its header (on device the
-       viewport is 766pt tall on an 874pt screen, starting under the header),
-       so the stage top can sit flush with the viewport top. Only the ~90px
-       tab bar (with the Muse logo bubble) overlays the physical bottom, so
-       reserve 90px there: stage spans viewport y 0..(100dvh-90px), i.e.
-       stage-left = physical top flush under the header, stage-right =
-       90px clear of the physical bottom. Reserving top space too double-
-       counts the header and shoves/shrinks the stage (the "left side cut
-       off" bug). Keep in sync with HOST_TOP/HOST_BOTTOM in JS. */
+    /* Embedded in Muse: the host already insets the webview below its
+       header (on device the viewport is 766pt tall on an 874pt screen,
+       starting under the header), so the stage top can sit flush with the
+       viewport top. Only the ~90px tab bar (with the Muse logo bubble)
+       overlays the physical bottom, so reserve --host-bottom (90px) there:
+       stage spans viewport y 0..(100dvh - var(--host-bottom)), i.e.
+       stage-left = physical top flush under the header, stage-right clear
+       of the physical bottom. Reserving top space too double-counts the
+       header and shoves/shrinks the stage (the "left side cut off" bug).
+       Standalone browser (Safari etc.): --host-bottom is 0 and the stage
+       fills the full viewport — no empty band at the bottom.
+       Keep in sync with HOST_TOP/HOST_BOTTOM in JS. */
     body:not(.portrait-mode) #stage {
-      inset:auto; left:50%; top:calc(50% - 45px);
-      width:calc(100vh - 90px); height:100vw;
-      width:calc(100dvh - 90px); height:100dvw;
+      inset:auto; left:50%; top:calc(50% - var(--host-bottom)/2);
+      width:calc(100vh - var(--host-bottom)); height:100vw;
+      width:calc(100dvh - var(--host-bottom)); height:100dvw;
       transform:translate(-50%,-50%) rotate(90deg);
     }
     /* stage already clears the host bars; only small inner margins left */
@@ -462,7 +490,7 @@
       background:rgba(255,255,255,.78); }
     body:not(.portrait-mode) .camBtn svg { width:16px; height:16px; }
     body:not(.portrait-mode) #bossBar { top:48px;
-      width:min(440px,calc((100dvh - 90px)*.72)); }
+      width:min(440px,calc((100dvh - var(--host-bottom))*.72)); }
     body:not(.portrait-mode) #bossName { font-size:13px; }
     body:not(.portrait-mode) #bossHpWrap { height:10px; margin-top:1px; }
     body:not(.portrait-mode) #joyBase { width:88px; height:88px;
@@ -483,18 +511,18 @@
       box-shadow:0 4px 12px rgba(23,61,42,.18); }
     body:not(.portrait-mode) .iconBtn svg { width:18px; height:18px; }
     /* vw/vh units still mean the physical viewport: swap them */
-    body:not(.portrait-mode) #loading .logo { font-size:clamp(38px,calc((100dvh - 90px)*0.09),64px); }
-    body:not(.portrait-mode) #loadBarWrap { width:min(340px,calc((100dvh - 90px)*0.78)); }
-    body:not(.portrait-mode) #banner .big { font-size:clamp(40px,calc((100dvh - 90px)*0.1),72px); }
-    body:not(.portrait-mode) #banner .sub { font-size:clamp(14px,calc((100dvh - 90px)*0.036),19px); }
-    body:not(.portrait-mode) #toast { max-width:calc((100dvh - 90px)*0.92); }
+    body:not(.portrait-mode) #loading .logo { font-size:clamp(38px,calc((100dvh - var(--host-bottom))*0.09),64px); }
+    body:not(.portrait-mode) #loadBarWrap { width:min(340px,calc((100dvh - var(--host-bottom))*0.78)); }
+    body:not(.portrait-mode) #banner .big { font-size:clamp(40px,calc((100dvh - var(--host-bottom))*0.1),72px); }
+    body:not(.portrait-mode) #banner .sub { font-size:clamp(14px,calc((100dvh - var(--host-bottom))*0.036),19px); }
+    body:not(.portrait-mode) #toast { max-width:calc((100dvh - var(--host-bottom))*0.92); }
     body:not(.portrait-mode) #titleOverlay { padding-top:3dvw; }
-    body:not(.portrait-mode) .gameLogo .t1 { font-size:clamp(34px,calc((100dvh - 90px)*0.086),62px); }
-    body:not(.portrait-mode) .gameLogo .tag { font-size:clamp(12px,calc((100dvh - 90px)*0.03),16px); margin-top:4px; }
+    body:not(.portrait-mode) .gameLogo .t1 { font-size:clamp(34px,calc((100dvh - var(--host-bottom))*0.086),62px); }
+    body:not(.portrait-mode) .gameLogo .tag { font-size:clamp(12px,calc((100dvh - var(--host-bottom))*0.03),16px); margin-top:4px; }
     body:not(.portrait-mode) .menuCol { gap:8px; }
-    body:not(.portrait-mode) .howto { max-width:min(620px,calc((100dvh - 90px)*0.92)); font-size:12px; line-height:1.5; padding:8px 16px; }
+    body:not(.portrait-mode) .howto { max-width:min(620px,calc((100dvh - var(--host-bottom))*0.92)); font-size:12px; line-height:1.5; padding:8px 16px; }
     body:not(.portrait-mode) .bigBtn { min-height:52px; font-size:23px; }
-    body:not(.portrait-mode) .card { width:min(420px,calc((100dvh - 90px)*0.92)); max-height:92dvw; padding:18px 24px; }
+    body:not(.portrait-mode) .card { width:min(420px,calc((100dvh - var(--host-bottom))*0.92)); max-height:92dvw; padding:18px 24px; }
     /* hero select: short-landscape layout (stage left, panel right) */
     body:not(.portrait-mode) #selectOverlay { align-items:flex-end; padding-top:6px; padding-bottom:10px; }
     body:not(.portrait-mode) .selectTitle { align-self:flex-start; font-size:19px; }
@@ -506,7 +534,7 @@
     body:not(.portrait-mode) #heroDetail { overflow:hidden; }
     body:not(.portrait-mode) #selectBtns { flex:0 0 auto; }
     body:not(.portrait-mode) #heroChips,
-    body:not(.portrait-mode) #heroDetail { width:min(430px,calc((100dvh - 90px)*0.52)); }
+    body:not(.portrait-mode) #heroDetail { width:min(430px,calc((100dvh - var(--host-bottom))*0.52)); }
     /* 2x2 chips fit the panel width; panel is wide enough that the
        ability text wraps short and the whole column fits stage height */
     body:not(.portrait-mode) #heroChips { gap:5px; grid-template-columns:repeat(2,1fr); }
@@ -679,11 +707,29 @@ function $(id){ return document.getElementById(id); }
    (see #stage rules). The host already insets the webview below its header,
    so the stage top is flush with the viewport top; only the ~90px tab bar
    overlays the physical bottom. The game therefore sees a landscape
-   viewport of (innerHeight-90) x innerWidth starting at viewport y=0.
+   viewport of (innerHeight-HOST_BOTTOM) x innerWidth starting at y=0,
+   where HOST_BOTTOM is 90 embedded in Muse and 0 in a standalone browser
+   (see the host-detection script in <head>).
    viewW/viewH are that logical viewport; stagePoint/stageDelta remap
    physical touch coords into stage coords (stage +x points physically
    down, stage +y points physically left). */
-var HOST_TOP=0, HOST_BOTTOM=90;
+var HOST_TOP=0, HOST_BOTTOM=(typeof window.__hostBottom==="number")?window.__hostBottom:90;
+/* Re-check once styles/host injection settle: a host-injected
+   --bottom-padding means a host bar overlays the bottom even if the
+   iframe/UA heuristics missed it (standalone Safari sets no such var,
+   so it stays 0 and the stage fills the screen). */
+function syncHostBottom(){
+  var pad=0;
+  try{ pad=parseFloat(getComputedStyle(document.documentElement)
+    .getPropertyValue("--bottom-padding"))||0; }catch(e){}
+  var want=window.__hostEmbedded?Math.max(90,pad):(pad>=40?pad:0);
+  if (want!==HOST_BOTTOM){
+    HOST_BOTTOM=want; window.__hostBottom=want;
+    document.documentElement.style.setProperty("--host-bottom",want+"px");
+    if (typeof renderer!=="undefined"&&renderer) renderer.setSize(viewW(),viewH());
+  }
+}
+window.addEventListener("load",syncHostBottom);
 function isRotated(){
   return window.innerWidth<window.innerHeight && window.innerWidth<=700 &&
     !document.body.classList.contains("portrait-mode");
@@ -4513,6 +4559,7 @@ function applyFov(){
   camera.updateProjectionMatrix();
 }
 window.addEventListener("resize",function(){
+  syncHostBottom();
   applyFov();
   renderer.setSize(viewW(),viewH());
   if (STATE==="select") layoutSelectStage(false);
@@ -5300,7 +5347,7 @@ window.__btSnapshot=function(){
     monsters:monsters.length, boss:!!boss, bossKind:boss?boss.kind:null, bossHp:boss?boss.hp:0,
     soft:Object.keys(softBlocks).length, powerups:powerups.length,
     cam:{az:+camAz.toFixed(2),pol:+camPol.toFixed(2),zoom:+camZoom.toFixed(2)},
-    rotated:isRotated(), view:{w:viewW(),h:viewH()}, muted:muted, bgm:bgmOn,
+    rotated:isRotated(), hostEmbedded:!!window.__hostEmbedded, hostBottom:HOST_BOTTOM, view:{w:viewW(),h:viewH()}, muted:muted, bgm:bgmOn,
     reserve:{top:viewTopReserve(),bottom:viewReserve()},
     difficulty:(function(){ var d=difficultyFor(level), o={};
       for (var k in d) o[k]=+d[k].toFixed(3); return o; })(),
