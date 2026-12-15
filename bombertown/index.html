@@ -158,6 +158,22 @@
   .hudStat .val { font-family:"Baloo 2","Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif; font-size:21px; font-weight:800; line-height:1.05; color:#14532d;
     font-variant-numeric:tabular-nums; }
   #hudScore .val { color:#d97706; }
+  #hudDoor .val { font-size:14px; letter-spacing:.04em; padding-top:4px; color:#8a6d1f; }
+  #hudDoor.open .val { color:#0e9e5a; }
+  #hudDoor.locked .val { color:#c2410c; }
+  /* objective pill: monsters left + exit-door state, always visible in play */
+  #objective { position:fixed; z-index:20; left:50%; top:calc(64px + env(safe-area-inset-top,0px));
+    transform:translateX(-50%); max-width:92vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    background:rgba(23,61,42,.82); color:#fff8e6; font-weight:900; font-size:13.5px; letter-spacing:.03em;
+    padding:5px 16px; border-radius:999px; border:2px solid rgba(255,255,255,.55);
+    box-shadow:0 6px 16px rgba(23,61,42,.3); pointer-events:none; text-align:center; }
+  #objective.open { background:rgba(14,122,63,.9); }
+  /* floating damage numbers */
+  #dmgLayer { position:fixed; inset:0; z-index:25; pointer-events:none; overflow:hidden; }
+  .dmgNum { position:absolute; left:0; top:0; font-family:"Baloo 2","Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif;
+    font-weight:800; font-size:21px; color:#fff; text-shadow:0 2px 0 rgba(90,20,60,.55),0 3px 10px rgba(0,0,0,.4);
+    transform:translate(-50%,-50%); opacity:0; white-space:nowrap; will-change:transform,opacity; }
+  .dmgNum.big { font-size:30px; }
   #hearts { display:flex; gap:2px; align-items:center; }
   #hearts svg { width:22px; height:22px; filter:drop-shadow(0 2px 2px rgba(0,0,0,.18)); }
   #hearts svg.off { opacity:.25; filter:grayscale(1); }
@@ -180,7 +196,7 @@
   }
 
   /* boss bar */
-  #bossBar { position:fixed; z-index:20; top:calc(66px + env(safe-area-inset-top,0px)); left:50%;
+  #bossBar { position:fixed; z-index:20; top:calc(102px + env(safe-area-inset-top,0px)); left:50%;
     transform:translateX(-50%); width:min(520px,86vw); text-align:center; pointer-events:none; }
   #bossName { font-family:"Baloo 2","Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif; font-weight:800; font-size:17px; color:#fff;
     text-shadow:0 2px 0 rgba(90,20,60,.55),0 4px 14px rgba(0,0,0,.35); letter-spacing:.05em; }
@@ -489,7 +505,8 @@
     body:not(.portrait-mode) .camBtn { width:30px; height:30px; border-radius:10px;
       background:rgba(255,255,255,.78); }
     body:not(.portrait-mode) .camBtn svg { width:16px; height:16px; }
-    body:not(.portrait-mode) #bossBar { top:48px;
+    body:not(.portrait-mode) #objective { top:44px; font-size:12px; padding:4px 13px; max-width:calc((100dvh - var(--host-bottom))*.78); }
+    body:not(.portrait-mode) #bossBar { top:76px;
       width:min(440px,calc((100dvh - var(--host-bottom))*.72)); }
     body:not(.portrait-mode) #bossName { font-size:13px; }
     body:not(.portrait-mode) #bossHpWrap { height:10px; margin-top:1px; }
@@ -593,6 +610,7 @@
     <div id="hearts" aria-label="hearts"></div>
     <div id="powerRow"></div>
     <div class="hudStat"><div class="lab" data-i18n="monsters">MONSTERS</div><div class="val" id="hudMonsters">0</div></div>
+    <div class="hudStat" id="hudDoor"><div class="lab" data-i18n="exit">EXIT</div><div class="val" id="hudDoorVal">HIDDEN</div></div>
     <div class="hudStat" id="hudScore"><div class="lab" data-i18n="score">SCORE</div><div class="val" id="hudScoreVal">0</div></div>
   </div>
   <button class="iconBtn" id="btnLang" type="button" aria-label="Language">中文</button>
@@ -602,6 +620,8 @@
   </button>
 </header>
 
+<div id="objective" class="hidden"></div>
+<div id="dmgLayer" aria-hidden="true"></div>
 <div id="bossBar" class="hidden"><div id="bossName">BOSS</div>
   <div id="bossHpWrap"><div id="bossHp"></div></div></div>
 
@@ -754,13 +774,25 @@ function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)
 /* ---------------- i18n ---------------- */
 var LANG = "en";
 var STR = {
-  en:{ level:"LEVEL", monsters:"MONSTERS", score:"SCORE", play:"PLAY", start:"START!", back:"Back",
+  en:{ level:"LEVEL", monsters:"MONSTERS", score:"SCORE", exit:"EXIT",
+    doorHidden:"HIDDEN", doorLocked:"LOCKED", doorOpenWord:"OPEN!",
+    objBoss:"Defeat the boss, then enter the exit!",
+    objFind:"Monsters {n} left · Find the hidden exit!",
+    objLocked:"Monsters {n} left · Exit locked!",
+    objAllClear:"All monsters down! Find the exit door!",
+    objOpen:"Exit OPEN — enter the door!",
+    doorFound:"Exit door found! It unlocks when every monster is gone.",
+    doorFoundOpen:"Exit door found — it is OPEN! Enter it!",
+    doorOpen:"EXIT OPEN! Enter the door!",
+    doorLockedN:"Locked! {n} monster(s) still out there.",
+    doorBlasted:"You blasted the exit door — monsters pour out!",
+    shatter:"SHATTER!", poisoned:"POISONED!", frozenWord:"FROZEN!", paralysedWord:"PARALYSED!", play:"PLAY", start:"START!", back:"Back",
     choose:"CHOOSE YOUR HERO", tapHero:"TAP A HERO ON STAGE", tagline:"BLAST THE TOWN · SAVE THE DAY",
     paused:"Paused", resume:"Resume", restart:"Restart Run", quit:"Quit to Title",
     gameOver:"Game Over", retry:"PLAY AGAIN", changeHero:"Change Hero", newBest:"NEW BEST!",
     levelReached:"LEVEL REACHED", monstersBlasted:"MONSTERS BLASTED", bestLevel:"BEST LEVEL",
     bomb:"BOMB", special:"SPECIAL", skill:"SKILL", landscape:"LANDSCAPE", continueGame:"CONTINUE", deleteSave:"Delete Save", saveDeleted:"Save deleted", saved:"Saved",
-    howto:"<b>Move</b> joystick / WASD &nbsp;·&nbsp; <b>Bomb</b> button / Space<br><b>Special bomb</b> Q &nbsp;·&nbsp; <b>Skill</b> E &nbsp;·&nbsp; Blast every monster to advance!<br><b>Camera</b> two-finger drag / pinch, mouse drag / wheel, or the camera buttons.<br>Boss every 3 levels. 3 lives: death sends you back to spawn and wipes your powerups. How far can you go?",
+    howto:"<b>Move</b> joystick / WASD &nbsp;·&nbsp; <b>Bomb</b> button / Space<br><b>Special bomb</b> Q &nbsp;·&nbsp; <b>Skill</b> E &nbsp;·&nbsp; Blast blocks to find the hidden exit door, clear every monster, then enter the door to advance! Careful: blasting the revealed door spawns more monsters.<br><b>Camera</b> two-finger drag / pinch, mouse drag / wheel, or the camera buttons.<br>Boss every 3 levels. 3 lives: death sends you back to spawn and wipes your powerups. How far can you go?",
     best:"BEST LEVEL {n}", levelN:"LEVEL {n}", bossStage:"BOSS STAGE!", clear:"STAGE CLEAR!",
     clearSub:"Next level coming up...", bossName:"KING MUSHROOM", bossSub:"Blast the boss with your bombs!",
     bossNames:["KING MUSHROOM","ICE GOLEM","VOLCANO DRAGON","CANDY WITCH","THUNDER ROBOT"],
@@ -773,13 +805,25 @@ var STR = {
     overSub:"The town believes in you. One more run?", pauseSub:"Take a breath, hero.",
     loading:["Planting flowers...","Painting rooftops...","Waking the monsters...","Polishing bombs...","Almost ready..."],
     cd:"CD {n}s" },
-  zh:{ level:"关卡", monsters:"怪物", score:"分数", play:"开始游戏", start:"出发！", back:"返回",
+  zh:{ level:"关卡", monsters:"怪物", score:"分数", exit:"出口",
+    doorHidden:"未找到", doorLocked:"已上锁", doorOpenWord:"开了！",
+    objBoss:"打败 Boss，然后进入出口门！",
+    objFind:"还剩 {n} 只怪物 · 炸开障碍物找出隐藏的出口门！",
+    objLocked:"还剩 {n} 只怪物 · 出口门找到了，杀光怪物才开锁！",
+    objAllClear:"怪物全灭！炸开障碍物找出出口门！",
+    objOpen:"出口门开了 — 进门过关！",
+    doorFound:"找到出口门了！杀光所有怪物就会开锁。",
+    doorFoundOpen:"找到出口门了 — 已经开了，进门吧！",
+    doorOpen:"出口门开了！快进门！",
+    doorLockedN:"锁着呢！还有 {n} 只怪物没消灭。",
+    doorBlasted:"你炸到出口门了 — 怪物涌出来了！",
+    shatter:"碎冰！", poisoned:"中毒！", frozenWord:"冻住了！", paralysedWord:"麻痹了！", play:"开始游戏", start:"出发！", back:"返回",
     choose:"选择你的英雄", tapHero:"点一点舞台上的英雄", tagline:"炸翻小镇 · 拯救世界",
     paused:"已暂停", resume:"继续", restart:"重新开始", quit:"回到标题",
     gameOver:"游戏结束", retry:"再来一局", changeHero:"换个英雄", newBest:"新纪录！",
     levelReached:"到达关卡", monstersBlasted:"消灭怪物", bestLevel:"最高关卡",
     bomb:"炸弹", special:"特殊", skill:"技能", landscape:"横屏", continueGame:"继续游戏", deleteSave:"删除存档", saveDeleted:"存档已删除", saved:"已保存",
-    howto:"<b>移动</b> 摇杆 / WASD &nbsp;·&nbsp; <b>放炸弹</b> 按钮 / 空格<br><b>特殊炸弹</b> Q &nbsp;·&nbsp; <b>技能</b> E &nbsp;·&nbsp; 炸光所有怪物过关！<br><b>镜头</b> 双指拖动旋转 / 捏合缩放，鼠标拖动 / 滚轮，或用镜头按钮。<br>每 3 关有 Boss。3 条命：死了回起点复活，道具全部清零。你能撑到第几关？",
+    howto:"<b>移动</b> 摇杆 / WASD &nbsp;·&nbsp; <b>放炸弹</b> 按钮 / 空格<br><b>特殊炸弹</b> Q &nbsp;·&nbsp; <b>技能</b> E &nbsp;·&nbsp; 炸开障碍物找出隐藏的出口门，杀光所有怪物，再进门过关！小心：炸到已出现的出口门会涌出更多怪物。<br><b>镜头</b> 双指拖动旋转 / 捏合缩放，鼠标拖动 / 滚轮，或用镜头按钮。<br>每 3 关有 Boss。3 条命：死了回起点复活，道具全部清零。你能撑到第几关？",
     best:"最高关卡 {n}", levelN:"第 {n} 关", bossStage:"BOSS 关！", clear:"过关啦！",
     clearSub:"下一关马上来...", bossName:"蘑菇大王", bossSub:"用炸弹把它炸翻！",
     bossNames:["蘑菇大王","冰霜巨像","火山巨龙","糖果女巫","雷霆机器人"],
@@ -816,29 +860,29 @@ var HEROES = [
   { id:"yuki", name:{en:"Yuki",zh:"雪乃"}, title:{en:"FROST FOX",zh:"冰霜小狐"},
     cap:0x3f8fd2, jacket:0x35b6e8, pants:0x2b4c8c, hair:0xeaf6ff, scarf:0xffffff, pack:0x7ec8f7,
     ears:"fox", earCol:0xeaf6ff, skin:0xffe3c2,
-    special:{ kind:"freeze", icon:"snow", color:"#2ea8e0", cd:10,
-      name:{en:"Frost Bomb",zh:"冰冻炸弹"}, desc:{en:"Ice blast: freezes every monster in range solid for 3.5s and coats tiles in ice.",zh:"冰爆：冻住范围内所有怪物 3.5 秒，地面结冰。"} },
+    special:{ kind:"freeze", icon:"snow", color:"#2ea8e0", cd:6,
+      name:{en:"Frost Bomb",zh:"冰冻炸弹"}, desc:{en:"Turns the whole blast cross into ice for 6s — through crates. Any monster standing or stepping on ice freezes solid; touch or blast it to shatter. You slide a little on ice, but stay in control.",zh:"把爆炸十字变成冰面 6 秒，穿透木箱。怪物站在或踩上冰面就冻住，一碰或一炸就碎。你在冰上微微打滑，但还能控制。"} },
     skill:{ kind:"dash", icon:"dash", color:"#35b6e8", cd:5,
       name:{en:"Fox Dash",zh:"狐步冲刺"}, desc:{en:"Dash forward through danger, briefly untouchable.",zh:"向前冲刺穿过危险，短暂无敌。"} } },
   { id:"denki", name:{en:"Denki",zh:"电电"}, title:{en:"SPARK CAT",zh:"电光小猫"},
     cap:0xffc94d, jacket:0xffb020, pants:0x5b4a8c, hair:0xffd98a, scarf:0x3f8fd2, pack:0xff8a5c,
     ears:"cat", earCol:0xffc94d, skin:0xffd9b3,
-    special:{ kind:"chain", icon:"bolt", color:"#f5a623", cd:11,
-      name:{en:"Chain Bomb",zh:"连锁闪电弹"}, desc:{en:"Lightning jumps monster-to-monster, zapping up to 5 targets beyond the blast.",zh:"闪电在怪物之间跳跃，最多电击 5 个目标。"} },
+    special:{ kind:"chain", icon:"bolt", color:"#f5a623", cd:12,
+      name:{en:"Chain Bomb",zh:"连锁闪电弹"}, desc:{en:"Lightning storm: EVERY monster within 5 tiles is paralysed for 3s, through walls — even the boss (1.5s). Then blast them while they twitch.",zh:"闪电风暴：5 格内所有怪物穿墙麻痹 3 秒，Boss 也麻痹 1.5 秒。趁它们抽搐时炸翻它们。"} },
     skill:{ kind:"shield", icon:"shield", color:"#3f8fd2", cd:12,
       name:{en:"Aegis Shield",zh:"守护护盾"}, desc:{en:"Bubble shield that blocks one hit completely.",zh:"护盾泡泡，完全抵挡一次伤害。"} } },
   { id:"aki", name:{en:"Aki",zh:"阿奇"}, title:{en:"BLAST KID",zh:"爆破小子"},
     cap:0xe4574d, jacket:0x1fb6a6, pants:0x3f6fd8, hair:0x6b4226, scarf:0xffd166, pack:0xff9f43,
     ears:"none", earCol:0xe4574d, skin:0xffd9b3,
-    special:{ kind:"mega", icon:"mega", color:"#f0563f", cd:12,
-      name:{en:"Mega Bomb",zh:"超级炸弹"}, desc:{en:"Mega blast: range +3, pierces through crates, huge shockwave ring.",zh:"超级爆炸：范围 +3，穿透木箱，巨大冲击波。"} },
+    special:{ kind:"mega", icon:"mega", color:"#f0563f", cd:8,
+      name:{en:"Mega Bomb",zh:"超级炸弹"}, desc:{en:"Mega blast: range +4, pierces through every crate, 3 damage to anything caught in it.",zh:"超级爆炸：范围 +4，穿透所有木箱，范围内造成 3 点伤害。"} },
     skill:{ kind:"kick", icon:"kick", color:"#e4574d", cd:4,
       name:{en:"Power Kick",zh:"大力踢弹"}, desc:{en:"Kick the bomb beside you sliding across the town.",zh:"把身边的炸弹踢得滑过小镇。"} } },
   { id:"momo", name:{en:"Momo",zh:"桃桃"}, title:{en:"BLOOM BUNNY",zh:"花开小兔"},
     cap:0xff8fab, jacket:0xff6fa5, pants:0x7a4a9c, hair:0xffc2d6, scarf:0xb8f4c4, pack:0x7ed957,
     ears:"bunny", earCol:0xffc2d6, skin:0xffe8d6,
-    special:{ kind:"poison", icon:"poison", color:"#58b368", cd:11,
-      name:{en:"Poison Bomb",zh:"毒雾炸弹"}, desc:{en:"Leaves a lingering poison cloud for 5s: damage over time + slows monsters.",zh:"留下 5 秒毒雾：持续伤害并减速怪物。"} },
+    special:{ kind:"poison", icon:"poison", color:"#58b368", cd:7,
+      name:{en:"Poison Bomb",zh:"毒雾炸弹"}, desc:{en:"Contagious poison! Cloud lasts 7s; poisoned monsters turn green, spread it by touch, and die in 5s. One monster poisons the whole pack.",zh:"传染毒！毒雾持续 7 秒；中毒怪物变绿，碰到谁就传给谁，5 秒后毒发身亡。一只怪毒翻全场。"} },
     skill:{ kind:"burst", icon:"wind", color:"#ff6fa5", cd:9,
       name:{en:"Petal Rush",zh:"花瓣疾跑"}, desc:{en:"Petal speed boost for 3 seconds. Zoom!",zh:"花瓣加速 3 秒，冲呀！"} } }
 ];
@@ -897,7 +941,10 @@ var SFX = {
     else if (kind==="poison"){ tone(420,300,0.14,"sine",0.13); tone(560,380,0.14,"sine",0.11,0.1); tone(720,480,0.16,"sine",0.09,0.2); }
   },
   poison:function(){ [300,420,540,380].forEach(function(f,i){ tone(f,f*0.8,0.16,"sine",0.09,i*0.09); }); },
-  zapChain:function(){ [0,0.09,0.18,0.27].forEach(function(d){ tone(1900,320,0.13,"square",0.055,d); }); }
+  zapChain:function(){ [0,0.09,0.18,0.27].forEach(function(d){ tone(1900,320,0.13,"square",0.055,d); }); },
+  door:function(){ [784,988,1175,1568].forEach(function(f,i){ tone(f,f,0.18,"triangle",0.16,i*0.09); }); },
+  unlock:function(){ tone(523,784,0.16,"triangle",0.16); tone(1046,1568,0.24,"sine",0.15,0.12); },
+  shatter:function(){ noiseBurst(0.28,0.3,3200); [2093,2637,3136].forEach(function(f,i){ tone(f,f*0.7,0.16,"sine",0.1,i*0.05); }); }
 };
 
 /* ---------------- background music (synthesized, looping) ----------------
@@ -1015,7 +1062,8 @@ var currentShapeIdx=5, shapeHistory=[], spawnC=1, spawnR=1, playableArea=195;
    ?level=3 starts at that level (invisible in normal play) */
 var URL_PARAMS={};
 try { new URLSearchParams(location.search).forEach(function(v,k){ URL_PARAMS[k]=v; }); } catch(e){}
-var FORCE_SHAPE=-1, FORCE_LEVEL=0;
+var FORCE_SHAPE=-1, FORCE_LEVEL=0, FORCE_THEME=-1;
+if (URL_PARAMS.theme!==undefined) FORCE_THEME=Math.max(0,parseInt(URL_PARAMS.theme,10)||0);
 SHAPES.forEach(function(sh,i){ if (URL_PARAMS.shape===sh.id) FORCE_SHAPE=i; });
 if (URL_PARAMS.level) FORCE_LEVEL=Math.max(1,parseInt(URL_PARAMS.level,10)||0);
 function gx(c){ return c-(COLS-1)/2; }
@@ -1160,7 +1208,7 @@ var THEMES = [
     wall:[0xfff3d6,0xffe3e8,0xd6ecff,0xfff0b8], hedge:[0x177a30,0x1f8f3a,0x12662a],
     tuft:[0x1f8f3a,0x2fa84a,0x177a30,0x57c84a], flower:[0xff4f8f,0xffc400,0xffffff,0x9b4fd8,0xff5a3c,0x2ea8e0],
     trunk:0x7a4a26, stone:0x9a948a, door:0x6e3f1f, hill:[0x3d9e63,0x2e8f83,0x57b25e], earth:0xffffff, rock:0x8d7a68,
-    crate:["#c98d54","#a56a35","#e0aa6e"], barrel:["#b07a45","#8a5a2e"], bush:["#1f8f3a","#2fa84a","#177a30","#46b34c"],
+    crate:["#c98d54","#8c5a24","#e0aa6e"], barrel:["#b07a45","#7d4f22"], bush:["#14662a","#e84393","#1f8f3a","#ffc400"],
     skyTop:0x1f8fe0, skyMid:0x54b8ec, skyBot:0xa8dcf2, fog:0x9fd4f2,
     sun:0xfff1d6, sunI:3.1, hemiSky:0xbfe6ff, hemiGround:0x4a8f4a, hemiI:0.5, exposure:1.06,
     petal:0xff8fb8, lamp:0xffc46b, lampI:1.1, winI:0.55 },
@@ -1170,7 +1218,7 @@ var THEMES = [
     wall:[0xfff0f4,0xffe3ec,0xfff3d6,0xe8e0ff], hedge:[0x1f8f3a,0x2fa84a,0x177a30],
     tuft:[0x2fa84a,0x46b34c,0x1f8f3a,0xff9ec4], flower:[0xff6fa5,0xff9ec4,0xffffff,0xffc400,0xe84393,0xffb8d0],
     trunk:0x5e3a2e, stone:0xa89a9a, door:0x7a2e4a, hill:[0x57b25e,0xf2a8c4,0x3d9e63], earth:0xffe8f0, rock:0x8d7a80,
-    crate:["#d89ab0","#b06a86","#f2c4d6"], barrel:["#c98aa0","#9a5a74"], bush:["#e85a92","#f27ba7","#d63384","#ff9ec4"],
+    crate:["#c96a92","#9c4468","#e89ab8"], barrel:["#b85a82","#8c3a5e"], bush:["#e85a92","#f27ba7","#d63384","#ff9ec4"],
     skyTop:0x2ea8e8, skyMid:0x7ecbf2, skyBot:0xf2d6e8, fog:0xc4e2f2,
     sun:0xfff3e0, sunI:3.0, hemiSky:0xd6ecff, hemiGround:0x5a9e5a, hemiI:0.52, exposure:1.06,
     petal:0xff8fb8, lamp:0xffb8d0, lampI:1.1, winI:0.6 },
@@ -1184,43 +1232,43 @@ var THEMES = [
     skyTop:0x2e8fd8, skyMid:0x8ac8ec, skyBot:0xf2c98a, fog:0xe8d0a8,
     sun:0xffe0b0, sunI:3.0, hemiSky:0xc4e2ff, hemiGround:0x8c7a3a, hemiI:0.48, exposure:1.06,
     petal:0xf09a2e, lamp:0xffb84d, lampI:1.2, winI:0.7 },
-  { decor:"snow", grassA:"#eef6fb", grassB:"#cfe6f4", dirt:"#7ab8e0", slab:0xa8d4ec,
+  { decor:"snow", grassA:"#eef6fb", grassB:"#aed6f0", dirt:"#7ab8e0", slab:0xa8d4ec,
     leaf:[0x14532d,0x1f7a5c,0xffffff,0x14532d], fruit:0xe02e2e,
     roof:[0xd62e2e,0x1f6fd8,0x0ea08c,0xe84393,0xf07f1f],
-    wall:[0xfff6e3,0xffe3e8,0xd6ecff,0xfff0b8], hedge:[0x14532d,0x1f7a5c,0x0f4224],
+    wall:[0xffd166,0xff8fab,0x54b8ec,0xa8e063], hedge:[0x14532d,0x1f7a5c,0x0f4224],
     tuft:[0xffffff,0xbfe0f2,0x8fc8e8,0xd6ecff], flower:[0xe02e2e,0xffc400,0xff6fa5,0x2ea8e0,0xffffff,0x9b4fd8],
     trunk:0x5e3a26, stone:0x8a9aa8, door:0x8c2e2e, hill:[0xd6ecff,0xa8d4ec,0x7ab8e0], earth:0xd6ecff, rock:0x7a8a9c,
-    crate:["#a8c8e0","#7a9ab8","#d6ecff"], barrel:["#8ab8d8","#5e8ab0"], bush:["#14532d","#1f7a5c","#ffffff","#2e9e7a"],
+    crate:["#b8542e","#7d3418","#e07a45"], barrel:["#c94a2e","#8c2e1a"], bush:["#0f4224","#e02e2e","#14532d","#ffc400"],
     skyTop:0x2e9ee8, skyMid:0x7ecbf2, skyBot:0xd6f0ff, fog:0xc4e6f7,
     sun:0xfff6e6, sunI:2.9, hemiSky:0xd6f0ff, hemiGround:0x8ab8d8, hemiI:0.55, exposure:1.04,
     petal:0xffffff, lamp:0xffd98a, lampI:1.4, winI:0.9 },
   { decor:"beach", grassA:"#f0c75e", grassB:"#e5b84a", dirt:"#0ea5b8", slab:0xe0ae45,
     leaf:[0x0e9e7a,0x12b88c,0x0a8563,0x2fd8b0], fruit:0xffc400,
     roof:[0xff5a3c,0x0ea08c,0xffc400,0x1f8fe0,0xff6fa5],
-    wall:[0xfff6e3,0xd6f4ff,0xffe3ec,0xfff0b8], hedge:[0x0a7a63,0x0e9e7a,0x086653],
+    wall:[0xff8a5c,0x2fd8b0,0xff6fa5,0x54b8ec], hedge:[0x0a7a63,0x0e9e7a,0x086653],
     tuft:[0x12b88c,0x2fd8b0,0x0e9e7a,0xf7e3b0], flower:[0xff5a3c,0xffc400,0xff6fa5,0xffffff,0x2ea8e0,0xff8a3c],
     trunk:0x9a6b42, stone:0xc9b89a, door:0x0a7a8c, hill:[0x12b8a8,0x0ea5b8,0x57d8c4], earth:0xf7e3b0, rock:0xb8a88a,
-    crate:["#e0aa6e","#b8834a","#f2d098"], barrel:["#12a5b8","#0a7a8c"], bush:["#0e9e7a","#12b88c","#0a8563","#2fd8b0"],
+    crate:["#0e8c9e","#085a68","#2fd8c4"], barrel:["#0a7a8c","#06505e"], bush:["#0e9e7a","#12b88c","#0a8563","#2fd8b0"],
     skyTop:0x0e9ee8, skyMid:0x4fc8f2, skyBot:0xb8ecf7, fog:0xa8e2f2,
     sun:0xfff6da, sunI:3.2, hemiSky:0xbfefff, hemiGround:0xd8b86a, hemiI:0.52, exposure:1.05,
     petal:0xffffff, lamp:0xffd98a, lampI:1.0, winI:0.5 },
   { decor:"desert", grassA:"#e8b45a", grassB:"#dda03f", dirt:"#b86a2e", slab:0xd99a45,
     leaf:[0x1f9e4a,0x2fb85a,0x177a38,0x57d87a], fruit:0xf07f1f,
-    roof:[0xc94a2e,0x0ea08c,0xe8b45a,0x8c5a2e,0xd6336c],
-    wall:[0xf7e3b8,0xffe8c8,0xf2d6a0,0xfff0d6], hedge:[0x177a38,0x1f9e4a,0x12662e],
+    roof:[0xc94a2e,0x0ea08c,0x1f6fd8,0x7a2ed8,0xd6336c],
+    wall:[0xe86a4a,0x2fb3a3,0xff8fab,0x54b8ec], hedge:[0x177a38,0x1f9e4a,0x12662e],
     tuft:[0xc9a83a,0x1f9e4a,0xd8b86a,0x2fb85a], flower:[0xff5a8f,0xffc400,0xff7b3c,0xffffff,0xe84393,0xf09a2e],
     trunk:0x8a5f36, stone:0xc9a87a, door:0x7a3a1f, hill:[0xe0aa5e,0xc98a45,0xd99a45], earth:0xf2d8a8, rock:0xb88a5e,
-    crate:["#d8a868","#b07a3a","#f2d098"], barrel:["#c98a4a","#9a6830"], bush:["#1f9e4a","#2fb85a","#177a38","#57d87a"],
+    crate:["#147a8c","#0a4a58","#2fb3a3"], barrel:["#8c2e5a","#5e1a3d"], bush:["#1f9e4a","#2fb85a","#177a38","#57d87a"],
     skyTop:0x1f8fe0, skyMid:0x6ac4f2, skyBot:0xf7dca8, fog:0xf2d8a8,
     sun:0xffe8c0, sunI:3.3, hemiSky:0xc4e8ff, hemiGround:0xd8a85a, hemiI:0.5, exposure:1.05,
     petal:0xffd98a, lamp:0xffb84d, lampI:1.1, winI:0.6 },
   { decor:"candy", grassA:"#ff9ec4", grassB:"#ff74a8", dirt:"#2fd8b0", slab:0xe85a92,
-    leaf:[0xff4f8f,0x9b4fd8,0x2fd8b0,0xffc400], fruit:0xffffff,
+    leaf:[0x9b4fd8,0x2fd8b0,0xffc400,0x1f8fe0], fruit:0xffffff,
     roof:[0x7a2ed8,0xe02e7a,0x1f8fe0,0xff7b1f,0x0ec94a],
     wall:[0xfff0f7,0xe8e0ff,0xd6fff2,0xfff6d6], hedge:[0xc2185b,0xd63384,0xa8124a],
     tuft:[0xffffff,0xffc400,0x2fd8b0,0x9b4fd8], flower:[0xffffff,0xffc400,0x2ea8e0,0x9b4fd8,0xff5a3c,0x2fd8b0],
     trunk:0xffffff, stone:0xf2c4d6, door:0x7a2ed8, hill:[0xff8fb8,0x9b7ede,0x57d8c4], earth:0xffd6e8, rock:0xd8a8c4,
-    crate:["#ff6fa5","#d63384","#ffb8d0"], barrel:["#9b4fd8","#6e2eb8"], bush:["#ff4f8f","#9b4fd8","#2fd8b0","#ffc400"],
+    crate:["#7a4a2e","#4a2a16","#a06a42"], barrel:["#2e8c6b","#1a5c44"], bush:["#0e8c6b","#9b4fd8","#ffc400","#1fb6a6"],
     skyTop:0x3a7ae8, skyMid:0x8ab8f7, skyBot:0xffd6ec, fog:0xd6c4f7,
     sun:0xfff3f7, sunI:3.0, hemiSky:0xe8d6ff, hemiGround:0xff9ec4, hemiI:0.5, exposure:1.06,
     petal:0xffc400, lamp:0xff9ec4, lampI:1.3, winI:0.8 },
@@ -1230,27 +1278,27 @@ var THEMES = [
     wall:[0xf2e3c8,0xe8d6b8,0xd6d0e8,0xffe8c8], hedge:[0x0a4229,0x0f5c3a,0x08331f],
     tuft:[0x177a4f,0x1f9e6b,0x0f5c3a,0xffc400], flower:[0xffc400,0xff8a3c,0xff6fa5,0xffffff,0x9b7ede,0xffd166],
     trunk:0x4a3220, stone:0x6a6a7a, door:0x8c2e1f, hill:[0x1a2e5e,0x243a6e,0x2e4a7a], earth:0x8a7a6a, rock:0x5a5a6e,
-    crate:["#8a5a3a","#654026","#a87a52"], barrel:["#7a4a2e","#54331d"], bush:["#0f5c3a","#177a4f","#1f9e6b","#3a2e7a"],
+    crate:["#c9985e","#8c6535","#e8c48a"], barrel:["#a87a52","#75502a"], bush:["#0a4229","#ffc400","#177a4f","#ff8a3c"],
     skyTop:0x101e4a, skyMid:0x2e3a7a, skyBot:0xd96a4a, fog:0x2a3560,
     sun:0xbcd3ff, sunI:1.5, hemiSky:0x5a6fb8, hemiGround:0x1a3a2e, hemiI:0.42, exposure:1.14,
     petal:0xffd166, lamp:0xffb84d, lampI:2.4, winI:1.8 },
   { decor:"volcano", grassA:"#57404a", grassB:"#46333d", dirt:"#e85a1f", slab:0x33262a,
-    leaf:[0xe86a1f,0xc94a1f,0x3a2a30,0xf09a2e], fruit:0xffc400,
-    roof:[0x2e2226,0x8c1f1f,0xe85a1f,0x4a2e3a,0xb83a1f],
-    wall:[0x8a7a72,0x9c8a7a,0x7a6a66,0xa89284], hedge:[0x2e2226,0x3d2b33,0x241a1e],
+    leaf:[0xe86a1f,0xc94a1f,0xf09a2e,0xffb84d], fruit:0xffc400,
+    roof:[0xe85a1f,0xc22e1f,0xf07f1f,0x8c2ed8,0xd6336c],
+    wall:[0xf2e3c8,0xffe3b8,0xffd9a8,0xf7ecd6], hedge:[0x6b4a52,0x7a5560,0x5c3f47],
     tuft:[0xe86a1f,0xf09a2e,0xff5a1f,0x57404a], flower:[0xffc400,0xff7b1f,0xff3c1f,0xffffff,0xf09a2e,0xe85a1f],
     trunk:0x33262a, stone:0x574a4a, door:0xe85a1f, hill:[0x4a2e33,0x5e3436,0x33262a], earth:0x6e5548, rock:0x453539,
-    crate:["#574a4a","#3d3232","#7a6660"], barrel:["#8c2e1f","#5e1f14"], bush:["#3a2a30","#e86a1f","#c94a1f","#57404a"],
+    crate:["#c94a1f","#7d2a10","#f07a2e"], barrel:["#e85a1f","#9c3410"], bush:["#8c3a1a","#ffc400","#e86a1f","#f09a2e"],
     skyTop:0x2e1a2e, skyMid:0x7a2e33, skyBot:0xf07a3a, fog:0x5e3436,
     sun:0xffb07a, sunI:2.4, hemiSky:0x8c5a5e, hemiGround:0x3a2626, hemiI:0.45, exposure:1.1,
     petal:0xff8a3c, lamp:0xff7b1f, lampI:2.0, winI:1.5 },
-  { decor:"ice", grassA:"#8fd8f2", grassB:"#6ac4ec", dirt:"#2e7ab8", slab:0x5ab0dc,
-    leaf:[0x2ea8d8,0x7ed8ff,0xffffff,0x1f8fb8], fruit:0xe84393,
+  { decor:"ice", grassA:"#8fd8f2", grassB:"#3fa8e0", dirt:"#2e7ab8", slab:0x5ab0dc,
+    leaf:[0x1f6fd8,0x7a4fd8,0xe84393,0x0ea5b8], fruit:0xe84393,
     roof:[0x1f6fd8,0x7a4fd8,0xe84393,0x0ea5b8,0x2e4fd8],
-    wall:[0xeaf9ff,0xd6f0ff,0xffe8f4,0xe0e8ff], hedge:[0x177a9e,0x1f8fb8,0x126684],
+    wall:[0xffd166,0xff8fab,0xa8e063,0xffb84d], hedge:[0x0e5c7a,0x147a9e,0x0a4a63],
     tuft:[0xffffff,0xbfeaff,0x7ed8ff,0x2ea8d8], flower:[0xe84393,0xffffff,0x9b7ede,0xffc400,0x2ea8e0,0xff8fb8],
     trunk:0x5e7a8c, stone:0x9ac4d8, door:0x2e4fd8, hill:[0xa8dcf2,0x7ecbf2,0xd6f0ff], earth:0xbfe8f7, rock:0x7aa8c4,
-    crate:["#7ecbf2","#4a9ec9","#c4ecff"], barrel:["#2e8fc9","#1f6b9e"], bush:["#2ea8d8","#7ed8ff","#ffffff","#1f8fb8"],
+    crate:["#3a5ad8","#22368c","#7a8ff7"], barrel:["#7a2ed8","#4a1a8c"], bush:["#1f4fd8","#e84393","#ffc400","#7a2ed8"],
     skyTop:0x1f7ad8, skyMid:0x54b8ec, skyBot:0xc4ecff, fog:0xa8dcf2,
     sun:0xeaf9ff, sunI:3.0, hemiSky:0xc4ecff, hemiGround:0x6ab8d8, hemiI:0.52, exposure:1.05,
     petal:0xffffff, lamp:0x7ed8ff, lampI:1.6, winI:1.0 },
@@ -1260,7 +1308,7 @@ var THEMES = [
     wall:[0xffe8d6,0xf2d6e8,0xd6e0ff,0xfff0c8], hedge:[0x145c38,0x1d7a4f,0x0f4729],
     tuft:[0x2e9e6b,0x46b37a,0x1d7a4f,0x9b7ede], flower:[0xff8a3c,0xff6fa5,0xffc400,0xffffff,0x9b7ede,0xff5a3c],
     trunk:0x5e3a26, stone:0x8a7a8c, door:0x5a2e7a, hill:[0x3a2e6e,0x2e5c4f,0x4a3a7a], earth:0xc4a88a, rock:0x6e5c6e,
-    crate:["#a87a52","#7d5736","#c9986e"], barrel:["#8c5f3a","#654026"], bush:["#1d7a4f","#2e9e6b","#5a2e9c","#46b37a"],
+    crate:["#c9985e","#8c6535","#e8c48a"], barrel:["#a87a52","#75502a"], bush:["#145c38","#ff8a3c","#5a2e9c","#ffc400"],
     skyTop:0x3a2e8c, skyMid:0x9b5ac9, skyBot:0xf28a5a, fog:0x8c6a9e,
     sun:0xffc49a, sunI:2.5, hemiSky:0x9b8ad8, hemiGround:0x2e5c3a, hemiI:0.45, exposure:1.1,
     petal:0xffb88a, lamp:0xffb84d, lampI:1.9, winI:1.4 }
@@ -1412,6 +1460,16 @@ island.add(ground);
 
 /* ---------------- arena builders ---------------- */
 var trunkMat=mat(0x8a5a3b,0.95), stoneMat=mat(0xb9b3a8,0.95);
+/* Contrast plinth: a base slab under soft blocks / houses / props whose
+   colour is chosen against the ground luminance (dark slab on light
+   ground, pale slab on dark ground) so an obstacle can never melt into
+   the background whatever the theme. Updated in applyTheme. */
+var plinthMat=mat(0x3d2b1f,0.95);
+function groundIsDark(){
+  var hex=theme.grassA.replace("#","");
+  var r=parseInt(hex.substr(0,2),16), g=parseInt(hex.substr(2,2),16), b=parseInt(hex.substr(4,2),16);
+  return (0.299*r+0.587*g+0.114*b)<110;
+}
 var windowMat=mat(0xffd98a,0.35,{emissive:0xffb84d,emissiveIntensity:0.55});
 windowMat.envMapIntensity=0.3;
 var doorMat=mat(0x7a4a2b,0.85);
@@ -1421,7 +1479,7 @@ var chimneyPuffs=[];
 function makeHouse(scale){
   var g=new THREE.Group();
   var roof=mat(pick(theme.roof),0.62), wall=mat(pick(theme.wall),0.85);
-  mesh(rbox(1.0,0.14,1.0,0.05),stoneMat,0,0.07,0,g);
+  mesh(rbox(1.06,0.15,1.06,0.05),plinthMat,0,0.075,0,g);
   mesh(rbox(0.92,0.74,0.92,0.09),wall,0,0.5,0,g);
   var rs=new THREE.Shape();
   rs.moveTo(-0.6,0); rs.lineTo(0.6,0); rs.lineTo(0,0.52); rs.closePath();
@@ -1467,7 +1525,7 @@ function makeTree(scale){
     ad.position.set(Math.sin(ph)*Math.cos(th)*0.46,1.02+Math.cos(ph)*0.42,Math.sin(ph)*Math.sin(th)*0.46);
     ad.updateMatrix(); apples.setMatrixAt(a,ad.matrix); }
   g.add(apples);
-  var ring=mesh(new THREE.CylinderGeometry(0.34,0.38,0.05,20),mat(theme.hedge[0],1),0,0.025,0,g);
+  var ring=mesh(new THREE.CylinderGeometry(0.42,0.47,0.07,20),plinthMat,0,0.035,0,g);
   ring.castShadow=false;
   g.scale.setScalar(scale||1);
   return g;
@@ -1506,6 +1564,7 @@ function paintSoftBlocks(){
   }
   g.strokeStyle=pal[1]; g.lineWidth=30; g.strokeRect(15,15,w-30,h-30);
   g.strokeStyle=pal[2]; g.lineWidth=5; g.strokeRect(33,33,w-66,h-66);
+  g.strokeStyle="rgba(26,14,6,.9)"; g.lineWidth=14; g.strokeRect(7,7,w-14,h-14);
   g.fillStyle="rgba(40,20,10,.75)";
   [[26,26],[w-26,26],[26,h-26],[w-26,h-26]].forEach(function(pt){
     g.beginPath(); g.arc(pt[0],pt[1],7,0,7); g.fill(); });
@@ -1518,6 +1577,7 @@ function paintSoftBlocks(){
   g.fillStyle=theme.decor==="candy"?"#ffffff":"#3d4a56";
   g.fillRect(0,34,w,26); g.fillRect(0,h-60,w,26);
   g.fillStyle="rgba(255,255,255,.35)"; g.fillRect(0,34,w,5); g.fillRect(0,h-60,w,5);
+  g.fillStyle="rgba(26,14,6,.9)"; g.fillRect(0,0,w,14); g.fillRect(0,h-14,w,14);
   barrelTex.needsUpdate=true;
 
   g=bushCanvas.getContext("2d"); pal=theme.bush;
@@ -1527,6 +1587,8 @@ function paintSoftBlocks(){
   for (i=0;i<30;i++){ g.fillStyle=pick(theme.flower.map(function(c){
       return "#"+c.toString(16).padStart(6,"0"); }));
     g.beginPath(); g.arc(rnd()*w,rnd()*h,rr(3.5,6.5),0,7); g.fill(); }
+  for (i=0;i<260;i++){ g.fillStyle="rgba(20,30,16,.5)";
+    g.beginPath(); g.arc(rnd()*w,rnd()*h,rr(2,4.5),0,7); g.fill(); }
   bushTex.needsUpdate=true;
 }
 var crateMat=new THREE.MeshStandardMaterial({map:crateTex,roughness:0.85});
@@ -1541,6 +1603,8 @@ var barrelGeo=new THREE.CylinderGeometry(0.36,0.36,0.86,20);
 var bushGeo=sph(0.46,20,15);
 function makeSoftBlock(){
   var t=rnd(), g=new THREE.Group();
+  var plinth=mesh(new THREE.CylinderGeometry(0.47,0.52,0.08,22),plinthMat,0,0.04,0,g);
+  plinth.castShadow=false;
   if (t<0.44){
     mesh(crateGeo,crateMat,0,0.44,0,g);
     if (rnd()<0.28){ var s=mesh(crateTopGeo,crateMat,rr(-0.07,0.07),1.13,rr(-0.07,0.07),g);
@@ -2616,7 +2680,7 @@ for (var poi=0;poi<40;poi++){
 }
 /* lightning arcs */
 var arcs=[];
-for (var ai=0;ai<8;ai++){
+for (var ai=0;ai<40;ai++){
   var ag=new THREE.BufferGeometry();
   ag.setAttribute("position",new THREE.BufferAttribute(new Float32Array(9*3),3));
   var line=new THREE.Line(ag,new THREE.LineBasicMaterial({color:0xffe29a,transparent:true,opacity:0}));
@@ -2645,7 +2709,7 @@ function spawnShock(x,z,color,maxR,dur){
   }
 }
 var iceTiles=[];
-for (var iti=0;iti<44;iti++){
+for (var iti=0;iti<72;iti++){
   var ig=new THREE.Group(); ig.visible=false; scene.add(ig);
   var ibase=new THREE.Mesh(rbox(0.97,0.09,0.97,0.04),
     new THREE.MeshBasicMaterial({color:0x9fe4ff,transparent:true,opacity:0.65,depthWrite:false}));
@@ -2655,16 +2719,27 @@ for (var iti=0;iti<44;iti++){
   icry.position.set(0.18,0.28,-0.14); icry.rotation.z=0.25; icry.renderOrder=9; ig.add(icry);
   var icry2=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.3,6),icry.material);
   icry2.position.set(-0.22,0.2,0.18); icry2.rotation.z=-0.3; icry2.renderOrder=9; ig.add(icry2);
-  iceTiles.push({g:ig,life:0});
+  iceTiles.push({g:ig,life:0,c:-1,r:-1,base:ibase,cry:icry});
 }
 function spawnIceTile(c,r){
   for (var i=0;i<iceTiles.length;i++){
-    if (iceTiles[i].life>0) continue;
-    iceTiles[i].life=3.2;
-    iceTiles[i].g.position.set(gx(c),0,gz(r));
-    iceTiles[i].g.visible=true;
+    if (iceTiles[i].life>0&&iceTiles[i].c===c&&iceTiles[i].r===r){
+      iceTiles[i].life=6; return; /* refresh */
+    }
+  }
+  for (var j=0;j<iceTiles.length;j++){
+    if (iceTiles[j].life>0) continue;
+    iceTiles[j].life=6; iceTiles[j].c=c; iceTiles[j].r=r;
+    iceTiles[j].g.position.set(gx(c),0,gz(r));
+    iceTiles[j].g.scale.y=1;
+    iceTiles[j].g.visible=true;
     return;
   }
+}
+function iceTileAt(c,r){
+  for (var i=0;i<iceTiles.length;i++)
+    if (iceTiles[i].life>0&&iceTiles[i].c===c&&iceTiles[i].r===r) return true;
+  return false;
 }
 var iceCubes=[];
 for (var ici=0;ici<14;ici++){
@@ -2803,6 +2878,7 @@ function applyTheme(idx){
   trunkMat.color.set(theme.trunk);
   stoneMat.color.set(theme.stone);
   doorMat.color.set(theme.door);
+  plinthMat.color.set(groundIsDark()?0xf2e3c8:0x3d2b1f);
   windowMat.emissiveIntensity=theme.winI;
   lampGlowMat.color.set(theme.lamp);
   lampGlowMat.emissive.set(theme.lamp);
@@ -2932,7 +3008,7 @@ function makeUmbrella(scale){
   var canopy=mesh(new THREE.ConeGeometry(0.62,0.34,18),mat(pick(theme.roof),0.55),0,1.02,0,g);
   canopy.scale.y=0.9;
   mesh(sph(0.06,10,8),mat(0xffffff,0.5),0,1.24,0,g);
-  mesh(new THREE.CylinderGeometry(0.3,0.36,0.07,18),mat(0xf7e3b0,0.95),0,0.035,0,g);
+  mesh(new THREE.CylinderGeometry(0.38,0.44,0.08,18),plinthMat,0,0.04,0,g);
   g.scale.setScalar(scale||1);
   g.rotation.z=0.06;
   return g;
@@ -2949,7 +3025,7 @@ function makePalm(scale){
   }
   mesh(sph(0.11,12,10),mat(0x8a5a2e,0.8),0.05,1.08,0.12,g);
   mesh(sph(0.11,12,10),mat(0x8a5a2e,0.8),0.28,1.08,-0.08,g);
-  var ring=mesh(new THREE.CylinderGeometry(0.36,0.42,0.06,18),mat(theme.hedge[0],1),0,0.03,0,g);
+  var ring=mesh(new THREE.CylinderGeometry(0.42,0.47,0.07,18),plinthMat,0,0.035,0,g);
   ring.castShadow=false;
   g.scale.setScalar(scale||1);
   return g;
@@ -2966,7 +3042,7 @@ function makeCactus(scale){
   var flower=mesh(sph(0.13,14,10),mat(0xff4f8f,0.5),0,1.28,0,g);
   flower.scale.y=0.65;
   mesh(sph(0.06,10,8),mat(0xffc400,0.5),0,1.36,0,g);
-  var ring=mesh(new THREE.CylinderGeometry(0.4,0.46,0.06,18),mat(0xc98a4a,1),0,0.03,0,g);
+  var ring=mesh(new THREE.CylinderGeometry(0.44,0.49,0.07,18),plinthMat,0,0.035,0,g);
   ring.castShadow=false;
   g.scale.setScalar(scale||1);
   return g;
@@ -2983,7 +3059,7 @@ function makeLollipop(scale){
     ringM.rotation.x=-0.28;
   });
   mesh(sph(0.09,12,10),mat(0xffffff,0.4),0,1.24,0.13,g);
-  var base=mesh(new THREE.CylinderGeometry(0.34,0.42,0.14,20),mat(pick(theme.roof),0.55),0,0.07,0,g);
+  var base=mesh(new THREE.CylinderGeometry(0.4,0.47,0.14,20),plinthMat,0,0.07,0,g);
   base.castShadow=false;
   g.scale.setScalar(scale||1);
   return g;
@@ -3001,15 +3077,16 @@ function makeLanternTree(scale){
     bulb.scale.y=0.85;
     mesh(new THREE.CylinderGeometry(0.07,0.07,0.05,10),mat(0x8c2e1f,0.6),pt[0],pt[1]+0.13,pt[2],g);
   });
+  mesh(new THREE.CylinderGeometry(0.42,0.47,0.07,18),plinthMat,0,0.035,0,g).castShadow=false;
   g.scale.setScalar(scale||1);
   return g;
 }
 function makeRockSpire(scale){
   var g=new THREE.Group();
-  var rockM=mat(0x453539,0.95);
+  var rockM=mat(0x9c7a68,0.95);
   var main=mesh(new THREE.ConeGeometry(0.52,1.5,8),rockM,0,0.72,0,g);
   main.rotation.z=0.07;
-  var side=mesh(new THREE.ConeGeometry(0.34,0.95,7),mat(0x57404a,0.95),0.36,0.45,0.16,g);
+  var side=mesh(new THREE.ConeGeometry(0.34,0.95,7),mat(0x7d5f52,0.95),0.36,0.45,0.16,g);
   side.rotation.z=-0.16;
   var lavaM=mat(0xff6a1f,0.4,{emissive:0xe85a1f,emissiveIntensity:1.5});
   mesh(sph(0.17,14,10),lavaM,0.02,1.42,0,g).scale.y=0.55;
@@ -3029,7 +3106,7 @@ function makeCrystal(scale){
       mat(col,0.22,{emissive:col,emissiveIntensity:0.32}),c[0],c[1],c[2],g);
     cry.rotation.z=c[5];
   });
-  var base=mesh(new THREE.CylinderGeometry(0.44,0.52,0.12,18),mat(0xd6f0ff,0.8),0,0.06,0,g);
+  var base=mesh(new THREE.CylinderGeometry(0.46,0.53,0.12,18),plinthMat,0,0.06,0,g);
   base.castShadow=false;
   g.scale.setScalar(scale||1);
   return g;
@@ -3046,6 +3123,7 @@ function makePine(scale){
     }
   });
   mesh(sph(0.07,10,8),mat(theme.fruit,0.4),0,1.72,0,g);
+  mesh(new THREE.CylinderGeometry(0.44,0.49,0.07,18),plinthMat,0,0.035,0,g).castShadow=false;
   g.scale.setScalar(scale||1);
   return g;
 }
@@ -3208,6 +3286,8 @@ function clearLevelObjects(){
   iceTiles.forEach(function(p){ p.life=0; p.g.visible=false; });
   iceCubes.forEach(function(p){ p.life=0; p.m.visible=false; });
   shockRings.forEach(function(p){ p.life=0; p.m.visible=false; });
+  if (exitDoor&&exitDoor.model) scene.remove(exitDoor.model);
+  exitDoor=null;
   if (staticGroup){ disposeGroup(staticGroup); staticGroup=null; }
   if (softGroup){ disposeGroup(softGroup); softGroup=null; }
   softBlocks={};
@@ -3300,6 +3380,7 @@ function buildLevel(lv){
     themeIdx=Math.floor(Math.random()*10);
     if (themeIdx===lastThemeIdx) themeIdx=(themeIdx+1)%10;
   }
+  if (FORCE_THEME>=0) themeIdx=FORCE_THEME%THEMES.length;
   lastThemeIdx=themeIdx;
   applyTheme(themeIdx);
   seed=1000+lv*7919+Math.floor(Math.random()*100000);
@@ -3353,6 +3434,19 @@ function buildLevel(lv){
   var nPower=Math.min(powerKinds.length,Math.max(4,Math.floor(softCells.length*0.16)));
   for (var hi2=0;hi2<nPower&&hi2<shuffled.length;hi2++)
     hidden[shuffled[hi2][0]+","+shuffled[hi2][1]]=powerKinds[hi2%powerKinds.length];
+  /* hidden exit door under a random soft block (never a powerup block,
+     preferably away from spawn). Boss stages get theirs from the boss. */
+  exitDoor=null;
+  if (isBoss){
+    exitDoor={c:bossC,r:bossR,found:false,model:null,pop:0,wasOpen:false,bossDoor:true,blastAt:-9};
+  } else {
+    var doorPool=shuffled.filter(function(cell){ return !hidden[cell[0]+","+cell[1]]; });
+    var doorFar=doorPool.filter(function(cell){
+      return Math.abs(cell[0]-spawnC)+Math.abs(cell[1]-spawnR)>=5; });
+    var doorPick=(doorFar.length?doorFar:doorPool)[0];
+    if (doorPick)
+      exitDoor={c:doorPick[0],r:doorPick[1],found:false,model:null,pop:0,wasOpen:false,bossDoor:false,blastAt:-9};
+  }
   softCells.forEach(function(cell){
     var block=makeSoftBlock();
     block.position.set(gx(cell[0]),0,gz(cell[1]));
@@ -3389,6 +3483,11 @@ function buildLevel(lv){
     spawnMonster(type,cell[0],cell[1],speedMul);
   });
   if (isBoss) spawnBoss(lv);
+  if (!exitDoor){ /* no soft blocks to hide under: door stands revealed */
+    exitDoor={c:COLS-2,r:ROWS-2,found:false,model:null,pop:0,wasOpen:false,bossDoor:false,blastAt:-9};
+    revealExitDoor();
+  }
+  if (URL_PARAMS.door) revealExitDoor(); /* screenshot/test hook */
   levelTime=0;
   updateHUD();
 }
@@ -3407,7 +3506,7 @@ function spawnMonster(type,c,r,speedMul){
     hpBonus:hpBonus,scaleMul:hpBonus?1.14:1,
     chaseP:clamp(def.chase+diff.chaseBonus,0,1),smart:diff.smart,
     speed:def.speed*(speedMul||1),
-    frozen:0,hitFlash:0,phase:rnd()*6.28,dead:false,poisonTick:0};
+    frozen:0,hitFlash:0,phase:rnd()*6.28,dead:false,poisonTick:0,poisonedT:0,poisonGlow:null,paralysedT:0};
   monsters.push(m);
   burst(m.x,0.5,m.z,10,[0xffffff,0xb8f4c4],1.4,2,0.5);
   return m;
@@ -3422,6 +3521,7 @@ function spawnBoss(lv){
   boss={model:model,def:def,kind:def.kind,x:bx,z:bz,hp:def.hp,maxHp:def.hp,
     speed:def.speed,scale:def.scale,
     frozen:0,hitFlash:0,phase:0,state:"chase",stateT:2.2,chargeX:0,chargeZ:0,
+    poisonedT:0,poisonTickT:0,iceImmuneT:0,paralysedT:0,
     summonT:7,abilityT:2.6,dead:false,poisonTick:0,faceAngle:-Math.PI/2};
   $("bossBar").classList.remove("hidden");
   $("bossName").textContent=T("bossNames")[def.idx]+"  ·  Lv."+lv;
@@ -3466,7 +3566,7 @@ function placeBomb(special){
   model.position.set(gx(cell.c),0,gz(cell.r));
   model.scale.setScalar(0.2);
   scene.add(model);
-  var range=player.range+(kind==="mega"?3:0);
+  var range=player.range+(kind==="mega"?4:(kind==="freeze"?2:(special?1:0)));
   bombs.push({c:cell.c,r:cell.r,x:gx(cell.c),z:gz(cell.r),model:model,kind:kind,
     special:!!special,timer:2.0,range:range,passThrough:true,sliding:false,
     slideX:0,slideZ:0,pop:0,dead:false});
@@ -3487,6 +3587,7 @@ function placeBomb(special){
 function explodeBomb(b){
   if (b.dead) return;
   b.dead=true;
+  var doorWasFound=!!(exitDoor&&exitDoor.found);
   scene.remove(b.model);
   bombs=bombs.filter(function(x){ return x!==b; });
   var cells=[{c:b.c,r:b.r,d:0}];
@@ -3498,8 +3599,11 @@ function explodeBomb(b){
       if (t===1||t===3) break;
       cells.push({c:c,r:r,d:step});
       if (t===2){
-        destroySoft(c,r);
-        if (b.kind!=="mega") break;
+        if (b.kind==="freeze"){ /* ice spreads THROUGH crates, doesn't break them */ }
+        else {
+          destroySoft(c,r);
+          if (b.kind!=="mega") break;
+        }
       }
     }
   });
@@ -3511,10 +3615,10 @@ function explodeBomb(b){
   });
   blastLight.position.set(b.x,1.2,b.z);
   blastLight.color.set(FLAME_STYLES[b.kind][0]);
-  blastLight.intensity=b.kind==="mega"?85:(b.special?58:38);
-  shake=REDUCED?0:(b.kind==="mega"?1.45:(b.special?0.85:0.65));
+  blastLight.intensity=b.kind==="mega"?110:(b.special?80:38);
+  shake=REDUCED?0:(b.kind==="mega"?1.6:(b.special?1.0:0.65));
   var cols=FLAME_STYLES[b.kind];
-  burst(b.x,0.45,b.z,b.kind==="mega"?95:(b.special?68:44),cols,b.special?3.9:3.2,4.6,0.75);
+  burst(b.x,0.45,b.z,b.kind==="mega"?130:(b.special?95:44),cols,b.special?4.4:3.2,5.2,0.85);
   spawnSmoke(b.x,0.5,b.z,b.kind==="mega"?8:4,b.kind==="poison"?0xc8f0b8:0xf2f0eb);
   if (b.kind==="mega"){
     SFX.bigBoom();
@@ -3523,15 +3627,16 @@ function explodeBomb(b){
     fxFlash("rgba(255,110,40,.55)",0.85);
   } else if (b.kind==="freeze"){
     SFX.boom(); SFX.freeze();
-    spawnShock(b.x,b.z,0x7ed8ff,b.range+1.2,0.7);
+    spawnShock(b.x,b.z,0x7ed8ff,b.range+2.2,0.85);
+    spawnShock(b.x,b.z,0xeaf9ff,b.range+1.1,0.6);
     fxFlash("rgba(70,190,255,.5)",0.8);
   } else if (b.kind==="chain"){
     SFX.boom(); SFX.zapChain();
-    spawnShock(b.x,b.z,0xffd166,3.4,0.55);
+    spawnShock(b.x,b.z,0xffd166,4.6,0.65);
     fxFlash("rgba(255,205,60,.5)",0.8);
   } else if (b.kind==="poison"){
     SFX.boom(); SFX.poison();
-    spawnShock(b.x,b.z,0x7ed957,b.range+0.8,0.8);
+    spawnShock(b.x,b.z,0x7ed957,b.range+1.6,0.9);
     fxFlash("rgba(90,220,90,.42)",0.75);
   } else SFX.boom();
   /* chain other bombs */
@@ -3543,58 +3648,75 @@ function explodeBomb(b){
   var cellSet={};
   cells.forEach(function(cell){ cellSet[cell.c+","+cell.r]=true; });
   var pc=cellOf(player.x,player.z);
-  if (cellSet[pc.c+","+pc.r]) hurtPlayer(b.x,b.z);
-  monsters.slice().forEach(function(m){
-    var mc=cellOf(m.x,m.z);
-    if (cellSet[mc.c+","+mc.r]) damageMonster(m,1,b.kind);
-  });
-  if (boss&&!boss.dead){
-    var bc=cellOf(boss.x,boss.z);
-    var hit=cellSet[bc.c+","+bc.r]||cellSet[(bc.c+1)+","+bc.r]||cellSet[(bc.c-1)+","+bc.r]||
-            cellSet[bc.c+","+(bc.r+1)]||cellSet[bc.c+","+(bc.r-1)];
-    if (hit) damageBoss(1,b.kind);
-  }
-  if (b.kind==="freeze"){
-    var frozenN=0;
-    monsters.forEach(function(m){
-      var d=Math.hypot(m.x-b.x,m.z-b.z);
-      if (d<=b.range+0.8&&!m.dead){
-        m.frozen=Math.max(m.frozen,3.5); frozenN++;
-        freezeFx(m.x,m.z); spawnIceCube(m.x,m.z,1,3.5);
+  if (b.kind!=="freeze"&&cellSet[pc.c+","+pc.r]) hurtPlayer(b.x,b.z);
+  var blastDmg=b.kind==="mega"?3:1;
+  if (b.kind!=="freeze"&&b.kind!=="chain"){
+    monsters.slice().forEach(function(m){
+      var mc=cellOf(m.x,m.z);
+      if (cellSet[mc.c+","+mc.r]){
+        damageMonster(m,blastDmg,b.kind);
+        if (b.kind==="poison"&&!m.dead) infectMonster(m);
       }
     });
-    if (boss&&Math.hypot(boss.x-b.x,boss.z-b.z)<=b.range+1.4){
-      boss.frozen=Math.max(boss.frozen,1.6); frozenN++;
-      freezeFx(boss.x,boss.z); spawnIceCube(boss.x,boss.z,2.1,1.6);
+    if (boss&&!boss.dead){
+      var bc=cellOf(boss.x,boss.z);
+      var hit=cellSet[bc.c+","+bc.r]||cellSet[(bc.c+1)+","+bc.r]||cellSet[(bc.c-1)+","+bc.r]||
+              cellSet[bc.c+","+(bc.r+1)]||cellSet[bc.c+","+(bc.r-1)];
+      if (hit){
+        damageBoss(blastDmg,b.kind);
+        if (b.kind==="poison"&&boss) poisonBoss();
+      }
+    }
+  }
+  if (b.kind==="freeze"){
+    /* every monster standing on the new ice freezes solid (through
+       crates); stepping on ice later freezes too — see updateMonsters */
+    var frozenN=0;
+    monsters.forEach(function(m){
+      var mc2=cellOf(m.x,m.z);
+      if (!m.dead&&cellSet[mc2.c+","+mc2.r]){
+        if (m.frozen<=0){ freezeFx(m.x,m.z); spawnIceCube(m.x,m.z,1,3.4);
+          spawnDmgNum(m.x,1.25,m.z,T("frozenWord"),"#7ed8ff",true); }
+        m.frozen=Math.max(m.frozen,3.5); frozenN++;
+      }
+    });
+    if (boss&&!boss.dead){
+      var bc2=cellOf(boss.x,boss.z);
+      if (cellSet[bc2.c+","+bc2.r]||cellSet[(bc2.c+1)+","+bc2.r]||cellSet[(bc2.c-1)+","+bc2.r]||
+          cellSet[bc2.c+","+(bc2.r+1)]||cellSet[bc2.c+","+(bc2.r-1)]){
+        boss.frozen=Math.max(boss.frozen,1.8); boss.iceImmuneT=4; frozenN++;
+        freezeFx(boss.x,boss.z); spawnIceCube(boss.x,boss.z,2.1,1.8);
+        spawnDmgNum(boss.x,2.2,boss.z,T("frozenWord"),"#7ed8ff",true);
+      }
     }
     if (frozenN>0) toast(Tf("frozenN",frozenN));
   }
   if (b.kind==="chain"){
-    /* lightning jumps from monster to monster, up to 5 targets */
-    var hitSet=[], fromX=b.x, fromZ=b.z, zapped=0;
-    for (var hop=0;hop<5;hop++){
-      var best=null, bestD=hop===0?4.6:3.4;
-      monsters.forEach(function(m){
-        if (m.dead||hitSet.indexOf(m)>=0) return;
-        var d=Math.hypot(m.x-fromX,m.z-fromZ);
-        if (d<bestD){ bestD=d; best=m; }
-      });
-      if (!best) break;
-      hitSet.push(best); zapped++;
-      spawnArc(fromX,0.75,fromZ,best.x,0.65,best.z);
-      spawnArc(fromX,0.55,fromZ,best.x,0.45,best.z);
-      burst(best.x,0.65,best.z,20,[0xffe29a,0xffd166,0xffffff],2.2,3,0.5);
-      spawnShock(best.x,best.z,0xffd166,1.1,0.4);
-      fromX=best.x; fromZ=best.z;
-      damageMonster(best,1,"chain");
-    }
-    if (boss&&!boss.dead&&Math.hypot(boss.x-fromX,boss.z-fromZ)<=4.2){
-      spawnArc(fromX,0.75,fromZ,boss.x,1.3,boss.z);
-      spawnArc(fromX,0.55,fromZ,boss.x,1.0,boss.z);
-      burst(boss.x,1.2,boss.z,26,[0xffe29a,0xffd166,0xffffff],2.6,3.4,0.55);
+    /* lightning storm: every monster within 5 tiles, through walls,
+       paralysed 3s (boss 1.5s) with arcs to each victim */
+    var zapped=0;
+    monsters.forEach(function(m){
+      if (m.dead) return;
+      if (Math.hypot(m.x-b.x,m.z-b.z)<=5){
+        m.paralysedT=Math.max(m.paralysedT||0,3);
+        zapped++;
+        spawnArc(b.x,0.9,b.z,m.x,0.65,m.z);
+        spawnArc(b.x,0.6,b.z,m.x,0.45,m.z);
+        burst(m.x,0.65,m.z,22,[0xffe29a,0xffd166,0xffffff],2.4,3.2,0.55);
+        spawnShock(m.x,m.z,0xffd166,1.15,0.45);
+        spawnDmgNum(m.x,1.25,m.z,T("paralysedWord"),"#ffd166",true);
+      }
+    });
+    if (boss&&!boss.dead&&Math.hypot(boss.x-b.x,boss.z-b.z)<=5.6){
+      boss.paralysedT=Math.max(boss.paralysedT||0,1.5);
       zapped++;
-      damageBoss(1,"chain");
+      spawnArc(b.x,0.9,b.z,boss.x,1.4,boss.z);
+      spawnArc(b.x,0.6,b.z,boss.x,1.0,boss.z);
+      burst(boss.x,1.2,boss.z,34,[0xffe29a,0xffd166,0xffffff],3,4,0.65);
+      spawnShock(boss.x,boss.z,0xffd166,2.2,0.55);
+      spawnDmgNum(boss.x,2.3,boss.z,T("paralysedWord"),"#ffd166",true);
     }
+    spawnShock(b.x,b.z,0xffd166,5.2,0.8);
     if (zapped>0) toast(Tf("zapped",zapped));
   }
   /* wobble nearby soft blocks */
@@ -3602,6 +3724,29 @@ function explodeBomb(b){
     var sb=softBlocks[k];
     if (Math.abs(sb.c-b.c)+Math.abs(sb.r-b.r)<=b.range+1) sb.wobble=1;
   });
+  /* classic: blasting the revealed exit door pours monsters out
+     (the blast that reveals it doesn't count) */
+  if (doorWasFound&&exitDoor&&cellSet[exitDoor.c+","+exitDoor.r]) doorBlastPenalty();
+}
+/* contagious poison: green, spreads on touch, dead in 5s */
+function infectMonster(m){
+  if (!m||m.dead||m.poisonedT>0) return;
+  m.poisonedT=5;
+  if (!m.poisonGlow){
+    m.poisonGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot,color:0x4fe34a,
+      transparent:true,opacity:0.75,depthWrite:false}));
+    m.poisonGlow.scale.setScalar(1.5); m.poisonGlow.position.y=0.55;
+    m.model.add(m.poisonGlow);
+  }
+  m.poisonGlow.visible=true;
+  burst(m.x,0.6,m.z,18,[0x4fe34a,0xa8f47a,0xffffff],1.8,2.6,0.6);
+  spawnDmgNum(m.x,1.25,m.z,T("poisoned"),"#5ee85a",true);
+}
+function poisonBoss(){
+  if (!boss||boss.dead||boss.poisonedT>0) return;
+  boss.poisonedT=5; boss.poisonTickT=0;
+  spawnDmgNum(boss.x,2.2,boss.z,T("poisoned"),"#5ee85a",true);
+  burst(boss.x,1.1,boss.z,26,[0x4fe34a,0xa8f47a,0xffffff],2.4,3.2,0.7);
 }
 function freezeFx(x,z){
   burst(x,0.6,z,18,[0xbfeaff,0x7ed8ff,0xffffff],1.8,2.4,0.7);
@@ -3622,12 +3767,12 @@ function spawnFlame(c,r,kind,delay){
 function spawnPoison(c,r){
   for (var i=0;i<poisonPool.length;i++){
     var p=poisonPool[i];
-    if (p.life>0&&p.c===c&&p.r===r){ p.life=5; return; }
+    if (p.life>0&&p.c===c&&p.r===r){ p.life=7; return; }
   }
   for (var j=0;j<poisonPool.length;j++){
     var p2=poisonPool[j];
     if (p2.life>0) continue;
-    p2.life=5; p2.c=c; p2.r=r; p2.tick=0;
+    p2.life=7; p2.c=c; p2.r=r; p2.tick=0;
     p2.g.position.set(gx(c),0,gz(r));
     p2.g.visible=true;
     return;
@@ -3643,6 +3788,147 @@ function destroySoft(c,r){
   burst(gx(c),0.5,gz(r),20,[0xc98d54,0x8a5a3b,0x57b25e,0xffd98a],2.4,3.4,0.7);
   spawnSmoke(gx(c),0.5,gz(r),2);
   if (sb.hidden) spawnPowerup(sb.hidden,c,r);
+  if (exitDoor&&!exitDoor.found&&exitDoor.c===c&&exitDoor.r===r) revealExitDoor();
+  updateHUD();
+}
+/* ---------------- exit door (classic Bomberman) ----------------
+   Hidden under a random soft block; blasting it reveals a glowing
+   portal door. It stays LOCKED (padlock shown) until every monster
+   (and the boss) is dead; entering the open door clears the stage.
+   Boss stages: no hidden door — it appears where the boss fell.
+   Blasting the revealed door spawns penalty monsters from it. */
+var exitDoor=null, doorToastCd=0;
+function makeExitDoorModel(){
+  var g=new THREE.Group();
+  var gold=mat(0xffb020,0.35,{metalness:0.45,emissive:0xcc7a00,emissiveIntensity:0.35});
+  var pillarM=mat(0x5a2e9c,0.55,{emissive:0x3a1a6b,emissiveIntensity:0.4});
+  var base=mesh(new THREE.CylinderGeometry(0.5,0.56,0.09,24),plinthMat,0,0.045,0,g);
+  base.castShadow=false;
+  var ring=mesh(new THREE.TorusGeometry(0.44,0.045,10,36),gold,0,0.1,0,g);
+  ring.rotation.x=Math.PI/2;
+  [-0.4,0.4].forEach(function(x){
+    mesh(rbox(0.17,1.12,0.17,0.05),pillarM,x,0.62,0,g);
+    mesh(sph(0.11,14,10),gold,x,1.24,0,g);
+    mesh(rbox(0.23,0.12,0.23,0.04),gold,x,0.12,0,g);
+  });
+  var arch=mesh(new THREE.TorusGeometry(0.4,0.095,12,28,Math.PI),gold,0,1.18,0,g);
+  var ps=new THREE.Shape();
+  ps.moveTo(-0.32,0); ps.lineTo(-0.32,0.86); ps.absarc(0,0.86,0.32,Math.PI,0,true);
+  ps.lineTo(0.32,0); ps.closePath();
+  var portalMat=new THREE.MeshBasicMaterial({color:0x8a6fd8,transparent:true,opacity:0.82,
+    side:THREE.DoubleSide,depthWrite:false});
+  var portal=new THREE.Mesh(new THREE.ExtrudeGeometry(ps,{depth:0.05,bevelEnabled:false}),portalMat);
+  portal.position.set(0,0.08,-0.025); portal.renderOrder=6; g.add(portal);
+  var star=mesh(new THREE.OctahedronGeometry(0.16),gold,0,1.78,0,g);
+  var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot,color:0xc39bff,
+    transparent:true,opacity:0.55,depthWrite:false}));
+  glow.scale.setScalar(2.1); glow.position.y=0.85; g.add(glow);
+  /* padlock, front and centre while locked */
+  var lock=new THREE.Group(); lock.position.set(0,0.66,0.17); g.add(lock);
+  var shackle=mesh(new THREE.TorusGeometry(0.11,0.035,10,20,Math.PI),mat(0xd8dee8,0.3,{metalness:0.7}),0,0.1,0,lock);
+  mesh(rbox(0.3,0.26,0.11,0.05),mat(0xe8433f,0.45,{emissive:0x8c1a14,emissiveIntensity:0.35}),0,-0.04,0,lock);
+  mesh(sph(0.05,12,10),mat(0x2e3440,0.4),0,-0.02,0.065,lock);
+  mesh(rbox(0.045,0.1,0.03,0.015),mat(0x2e3440,0.4),0,-0.1,0.065,lock);
+  g.userData={portalMat:portalMat,lock:lock,glow:glow,star:star};
+  return g;
+}
+function doorUnlocked(){
+  return !!(exitDoor&&exitDoor.found&&monsters.length===0&&!boss);
+}
+function refreshDoorLock(announce){
+  if (!exitDoor||!exitDoor.found||!exitDoor.model) return;
+  var open=doorUnlocked(), u=exitDoor.model.userData;
+  u.lock.visible=!open;
+  u.portalMat.color.set(open?0x2fe08a:0x8a6fd8);
+  u.glow.material.color.set(open?0x7dffb8:0xc39bff);
+  if (open&&!exitDoor.wasOpen){
+    exitDoor.wasOpen=true;
+    if (announce){
+      SFX.unlock();
+      toast(T("doorOpen"));
+      burst(gx(exitDoor.c),1,gz(exitDoor.r),46,[0x2fe08a,0xffd166,0xffffff],3,4.4,0.9);
+      spawnShock(gx(exitDoor.c),gz(exitDoor.r),0x2fe08a,2.6,0.7);
+    }
+  } else if (!open) exitDoor.wasOpen=false;
+}
+function revealExitDoor(){
+  if (!exitDoor||exitDoor.found) return;
+  exitDoor.found=true; exitDoor.pop=0;
+  exitDoor.model=makeExitDoorModel();
+  exitDoor.model.position.set(gx(exitDoor.c),0,gz(exitDoor.r));
+  exitDoor.model.scale.setScalar(0.01);
+  scene.add(exitDoor.model);
+  SFX.door();
+  burst(gx(exitDoor.c),0.9,gz(exitDoor.r),52,[0xffd166,0xc39bff,0xffffff,0x2fe08a],3.2,4.6,0.95);
+  spawnShock(gx(exitDoor.c),gz(exitDoor.r),0xffd166,2.8,0.75);
+  refreshDoorLock(false);
+  toast(doorUnlocked()?T("doorFoundOpen"):T("doorFound"));
+  updateHUD();
+}
+/* classic penalty: a blast hitting the revealed door pours monsters out */
+function doorBlastPenalty(){
+  if (!exitDoor||!exitDoor.found||STATE!=="playing") return;
+  if (levelTime-exitDoor.blastAt<0.8) return;
+  exitDoor.blastAt=levelTime;
+  var count=2+(level>=10?1:0);
+  var pool=["slime"];
+  if (level>=2) pool.push("slimeBlue");
+  if (level>=4) pool.push("mushroom");
+  if (level>=6) pool.push("bat");
+  var spots=[[exitDoor.c,exitDoor.r],[exitDoor.c+1,exitDoor.r],[exitDoor.c-1,exitDoor.r],
+             [exitDoor.c,exitDoor.r+1],[exitDoor.c,exitDoor.r-1],
+             [exitDoor.c+1,exitDoor.r+1],[exitDoor.c-1,exitDoor.r-1]];
+  var spawned=0;
+  for (var i=0;i<spots.length&&spawned<count;i++){
+    var c=spots[i][0], r=spots[i][1];
+    if (tileAt(c,r)!==0||bombAt(c,r)) continue;
+    spawnMonster(pick(pool),c,r,difficultyFor(level).speedMul);
+    spawned++;
+  }
+  if (spawned){
+    SFX.boss();
+    toast(T("doorBlasted"));
+    burst(gx(exitDoor.c),0.9,gz(exitDoor.r),40,[0xff5f5f,0xc39bff,0xffffff],3,4,0.8);
+    refreshDoorLock(false);
+    updateHUD();
+  }
+}
+function updateExitDoor(dt,t){
+  doorToastCd=Math.max(0,doorToastCd-dt);
+  if (!exitDoor||!exitDoor.found||!exitDoor.model) return;
+  exitDoor.pop=Math.min(1,(exitDoor.pop||0)+dt*2.6);
+  var pop=0.01+0.99*(1-Math.pow(1-exitDoor.pop,3));
+  var open=doorUnlocked();
+  exitDoor.model.scale.setScalar(pop*(open?1+Math.sin(t*4)*0.03:1));
+  var u=exitDoor.model.userData;
+  u.star.rotation.y=t*2.4;
+  u.star.position.y=1.78+Math.sin(t*3)*0.06;
+  u.glow.material.opacity=(open?0.75:0.5)+Math.sin(t*3.4)*0.14;
+  u.portalMat.opacity=(open?0.92:0.72)+Math.sin(t*4.2)*0.08;
+  if (u.lock.visible) u.lock.position.y=0.66+Math.sin(t*3)*0.03;
+  if (open&&Math.random()<0.35)
+    spawnP(gx(exitDoor.c)+rr(-0.3,0.3),rr(0.2,1.3),gz(exitDoor.r)+rr(-0.15,0.15),
+      0,rr(0.6,1.2),0,0.7,pick([0x2fe08a,0xffd166,0xffffff]),0.4,0.6);
+  if (STATE==="playing"&&player&&!player.dead&&player.dying<=0){
+    var d=Math.hypot(player.x-gx(exitDoor.c),player.z-gz(exitDoor.r));
+    if (d<0.52){
+      if (open) levelClear();
+      else if (doorToastCd<=0){
+        doorToastCd=2.2;
+        toast(Tf("doorLockedN",monsters.length+(boss?1:0)));
+        SFX.click();
+      }
+    }
+  }
+}
+function levelClear(){
+  if (STATE!=="playing") return;
+  STATE="clear"; clearTimer=1.9;
+  score+=200+level*50;
+  SFX.clear();
+  showBanner(T("clear"),T("clearSub"));
+  burst(player.x,1,player.z,50,[0xffd166,0xff8fab,0x7ed8ff,0xb8f4c4],3,5,1);
+  if (exitDoor) burst(gx(exitDoor.c),1.1,gz(exitDoor.r),60,[0x2fe08a,0xffd166,0xffffff],3.6,5,1);
   updateHUD();
 }
 function spawnPowerup(kind,c,r){
@@ -3719,15 +4005,26 @@ function respawnPlayer(){
   toast(Tf("respawn",player.hp));
   updateHUD();
 }
+var DMG_COLORS={normal:"#ffd166",mega:"#ff8a3d",chain:"#ffe29a",poison:"#5ee85a",freeze:"#7ed8ff"};
 function damageMonster(m,dmg,kind){
   if (m.dead) return;
+  /* frozen monsters shatter: any hit (or a touch) kills outright */
+  var shatter=m.frozen>0&&kind!=="freeze";
+  if (shatter){
+    dmg=m.hp;
+    SFX.shatter();
+    burst(m.x,0.6,m.z,38,[0xbfeaff,0x7ed8ff,0xffffff],3,4,0.8);
+    spawnShock(m.x,m.z,0x7ed8ff,1.5,0.45);
+    spawnDmgNum(m.x,1.35,m.z,T("shatter"),"#7ed8ff",true);
+  } else if (dmg<50) {
+    spawnDmgNum(m.x,1.2,m.z,"-"+dmg,DMG_COLORS[kind]||"#fff",dmg>=2);
+  }
   m.hp-=dmg; m.hitFlash=0.18;
-  if (kind==="freeze"){ m.frozen=Math.max(m.frozen,3); }
   if (m.hp<=0){
     m.dead=true;
     scene.remove(m.model);
     monsters=monsters.filter(function(x){ return x!==m; });
-    kills++; score+=m.def.score+(m.hpBonus||0)*50;
+    kills++; score+=m.def.score+(m.hpBonus||0)*50+(shatter?100:0);
     SFX.kill();
     burst(m.x,0.6,m.z,34,[0xffffff,0xffd166,0xff8fab,0x7ed8ff],2.8,4,0.8);
     spawnSmoke(m.x,0.5,m.z,3);
@@ -3739,8 +4036,14 @@ function damageMonster(m,dmg,kind){
 }
 function damageBoss(dmg,kind){
   if (!boss||boss.dead) return;
+  if (boss.frozen>0&&kind!=="freeze"){
+    dmg*=2;
+    SFX.shatter();
+    spawnDmgNum(boss.x,2.3,boss.z,T("shatter")+" -"+dmg,"#7ed8ff",true);
+  } else if (dmg<50) {
+    spawnDmgNum(boss.x,2.2,boss.z,"-"+dmg,DMG_COLORS[kind]||"#fff",dmg>=2);
+  }
   boss.hp-=dmg; boss.hitFlash=0.18;
-  if (kind==="freeze") boss.frozen=Math.max(boss.frozen,1.4);
   burst(boss.x,1.1,boss.z,22,[boss.def?boss.def.color:0xc39bff,0xffd166,0xffffff],2.6,3.6,0.6);
   $("bossHp").style.width=clamp(boss.hp/boss.maxHp*100,0,100)+"%";
   if (boss.hp<=0){
@@ -3757,24 +4060,34 @@ function damageBoss(dmg,kind){
     /* reward: heart + powerup shower */
     var bc=cellOf(bx,bz);
     spawnPowerup("heart",clamp(bc.c,1,COLS-2),clamp(bc.r,1,ROWS-2));
+    if (exitDoor&&exitDoor.bossDoor&&!exitDoor.found){
+      var dc=clamp(bc.c,1,COLS-2), dr=clamp(bc.r,1,ROWS-2), foundSpot=false;
+      for (var rad=0;rad<4&&!foundSpot;rad++)
+        for (var oc=-rad;oc<=rad&&!foundSpot;oc++)
+          for (var orr=-rad;orr<=rad&&!foundSpot;orr++)
+            if (tileAt(dc+oc,dr+orr)===0&&!bombAt(dc+oc,dr+orr)){
+              exitDoor.c=dc+oc; exitDoor.r=dr+orr; foundSpot=true;
+            }
+      revealExitDoor();
+    }
     updateHUD();
     checkClear();
   }
 }
+/* All monsters down no longer auto-clears: the exit door must be found
+   (blast soft blocks) and entered. This just announces the new state. */
 function checkClear(){
   if (STATE!=="playing") return;
   if (monsters.length===0&&!boss){
-    STATE="clear"; clearTimer=1.9;
-    score+=200+level*50;
-    SFX.clear();
-    showBanner(T("clear"),T("clearSub"));
-    burst(player.x,1,player.z,50,[0xffd166,0xff8fab,0x7ed8ff,0xb8f4c4],3,5,1);
+    if (exitDoor&&exitDoor.found) refreshDoorLock(true);
+    else toast(T("objAllClear"));
     updateHUD();
   }
 }
 function gameOver(){
   player.dead=true;
   STATE="over";
+  $("objective").classList.add("hidden");
   $("bossBar").classList.add("hidden");
   SFX.over();
   burst(player.x,0.8,player.z,60,[0xffffff,0xffd166,0xff8fab],3.4,5,1);
@@ -3969,6 +4282,22 @@ function updateHUD(){
   $("hudLevel").textContent=level;
   $("hudScoreVal").textContent=score;
   $("hudMonsters").textContent=monsters.length+(boss?1:0);
+  var doorEl=$("hudDoor"), objEl=$("objective"), nLeft=monsters.length+(boss?1:0);
+  if (doorUnlocked()){
+    $("hudDoorVal").textContent=T("doorOpenWord");
+    doorEl.className="hudStat open";
+    objEl.textContent=T("objOpen"); objEl.classList.add("open");
+  } else if (exitDoor&&exitDoor.found){
+    $("hudDoorVal").textContent=T("doorLocked");
+    doorEl.className="hudStat locked";
+    objEl.textContent=boss?T("objBoss"):Tf("objLocked",nLeft);
+    objEl.classList.remove("open");
+  } else {
+    $("hudDoorVal").textContent=T("doorHidden");
+    doorEl.className="hudStat";
+    objEl.textContent=boss?T("objBoss"):(nLeft>0?Tf("objFind",nLeft):T("objAllClear"));
+    objEl.classList.remove("open");
+  }
   var hearts="";
   for (var i=0;i<player.maxHp;i++) hearts+=heartSVG(i<player.hp);
   $("hearts").innerHTML=hearts;
@@ -3992,6 +4321,37 @@ function toast(msg){
   el.textContent=msg;
   el.classList.add("show");
   toastTimer=1.8;
+}
+/* floating damage numbers (DOM, projected from world space) */
+var dmgPool=[];
+function spawnDmgNum(x,y,z,text,color,big){
+  var layer=$("dmgLayer"); if (!layer) return;
+  var d=null;
+  for (var i=0;i<dmgPool.length;i++) if (dmgPool[i].life<=0){ d=dmgPool[i]; break; }
+  if (!d){
+    if (dmgPool.length>=26) return;
+    var el=document.createElement("div");
+    el.className="dmgNum"; layer.appendChild(el);
+    d={el:el,life:0,x:0,y:0,z:0};
+    dmgPool.push(d);
+  }
+  d.life=0.95; d.x=x+rr(-0.18,0.18); d.y=y; d.z=z;
+  d.el.textContent=text;
+  d.el.style.color=color||"#fff";
+  d.el.className="dmgNum"+(big?" big":"");
+}
+var dmgVec=null;
+function updateDmgNums(dt){
+  if (!dmgVec) dmgVec=new THREE.Vector3();
+  dmgPool.forEach(function(d){
+    if (d.life<=0){ d.el.style.opacity="0"; return; }
+    d.life-=dt; d.y+=dt*1.15;
+    dmgVec.set(d.x,d.y,d.z).project(camera);
+    var sx=(dmgVec.x*0.5+0.5)*viewW(), sy=(-dmgVec.y*0.5+0.5)*viewH();
+    var pop=1+Math.max(0,d.life-0.8)*2.2;
+    d.el.style.transform="translate("+sx.toFixed(1)+"px,"+sy.toFixed(1)+"px) translate(-50%,-50%) scale("+pop.toFixed(2)+")";
+    d.el.style.opacity=String(clamp(d.life/0.45,0,1));
+  });
 }
 function heroHex(n){ return "#"+n.toString(16).padStart(6,"0"); }
 function abilityHTML(a,tag){
@@ -4083,6 +4443,7 @@ function applyLang(){
   document.documentElement.lang=LANG==="en"?"en":"zh-CN";
   buildHeroSelect();
   styleActionButtons();
+  if (typeof updateHUD==="function") updateHUD();
   if (bestLevel>0){
     $("titleBest").textContent=Tf("best",bestLevel);
     $("titleBest").classList.remove("hidden");
@@ -4267,6 +4628,7 @@ function showTitle(){
   $("titleOverlay").classList.remove("hidden");
   $("selectOverlay").classList.add("hidden");
   $("hud").classList.add("hidden");
+  $("objective").classList.add("hidden");
   $("controls").classList.add("hidden");
   $("bossBar").classList.add("hidden");
   $("pauseOverlay").classList.add("hidden");
@@ -4314,6 +4676,7 @@ function startRun(fromSave){
   $("overOverlay").classList.add("hidden");
   $("pauseOverlay").classList.add("hidden");
   $("hud").classList.remove("hidden");
+  $("objective").classList.remove("hidden");
   $("controls").classList.remove("hidden");
   $("camControls").classList.remove("hidden");
   if (typeof setCamOpen==="function") setCamOpen(false);
@@ -4743,7 +5106,9 @@ function updatePlayer(dt,t){
   player.burstT=Math.max(0,player.burstT-dt);
   var iv=inputVector();
   player.iceSlowT=Math.max(0,(player.iceSlowT||0)-dt);
-  var speed=player.speed*(player.burstT>0?1.55:1)*(player.iceSlowT>0?0.55:1);
+  var pCellNow=cellOf(player.x,player.z);
+  var onIce=iceTileAt(pCellNow.c,pCellNow.r);
+  var speed=player.speed*(player.burstT>0?1.55:1)*(player.iceSlowT>0?0.55:1)*(onIce?1.18:1);
   var vx=0,vz=0;
   if (player.dashT>0){
     player.dashT-=dt;
@@ -4787,6 +5152,17 @@ function updatePlayer(dt,t){
       }
     }
   }
+  /* ice slide: velocity eases toward input instead of snapping —
+     a gentle glide, steering still works */
+  if (player.dashT>0){ player.velX=vx; player.velZ=vz; }
+  else if (onIce){
+    var ease=1-Math.exp(-dt*3.4);
+    player.velX=lerp(player.velX||0,vx,ease);
+    player.velZ=lerp(player.velZ||0,vz,ease);
+    vx=player.velX; vz=player.velZ;
+    if (Math.hypot(vx,vz)>0.6&&Math.random()<0.4)
+      spawnP(player.x+rr(-0.2,0.2),0.15,player.z+rr(-0.2,0.2),0,0.5,0,0.4,0xbfeaff,0.4,0.3);
+  } else { player.velX=vx; player.velZ=vz; }
   var nx=player.x+vx*dt, nz=player.z+vz*dt;
   if (!collideCircle(nx,player.z,0.32,true,player.x,player.z)) player.x=nx;
   if (!collideCircle(player.x,nz,0.32,true,player.x,player.z)) player.z=nz;
@@ -4888,7 +5264,7 @@ function updateFlames(dt,t){
     var frac=clamp(f.life/f.max,0,1);
     var grow=frac>0.75?(1-frac)*4:1;
     var flick=0.92+Math.sin(t*34+f.c*3+f.r*5)*0.1;
-    var fScale=f.kind==="mega"?1.3:(f.kind==="normal"?1:1.18);
+    var fScale=f.kind==="mega"?1.45:(f.kind==="normal"?1:1.3);
     f.g.scale.set(grow*flick*fScale,f.kind==="mega"?1.7:1.25,grow*flick*fScale);
     f.layers.forEach(function(layer,li){
       layer.material.opacity=(li===0?0.75:li===1?0.85:0.95)*Math.min(1,frac*2.2);
@@ -4897,7 +5273,7 @@ function updateFlames(dt,t){
     f.glow.material.opacity=0.55*Math.min(1,frac*2);
     if (f.life<=0){ f.g.visible=false; return; }
     /* lingering flame damage */
-    if (STATE==="playing"&&player&&!player.dead){
+    if (STATE==="playing"&&player&&!player.dead&&f.kind!=="freeze"){
       var pc=cellOf(player.x,player.z);
       if (pc.c===f.c&&pc.r===f.r) hurtPlayer(gx(f.c),gz(f.r));
     }
@@ -4919,14 +5295,14 @@ function updateFlames(dt,t){
       spawnP(gx(p.c)+rr(-0.3,0.3),0.35,gz(p.r)+rr(-0.3,0.3),0,rr(0.5,1),0,0.7,
         pick([0x7ed957,0xa8f47a]),0.5,0.5);
     if (p.tick<=0&&STATE==="playing"){
-      p.tick=0.8;
+      p.tick=0.5;
       monsters.slice().forEach(function(m){
         var mc=cellOf(m.x,m.z);
-        if (mc.c===p.c&&mc.r===p.r){ m.poisonT=1.2; damageMonster(m,1,"poison"); }
+        if (mc.c===p.c&&mc.r===p.r){ m.poisonT=1.2; infectMonster(m); }
       });
       if (boss&&!boss.dead){
         var bc=cellOf(boss.x,boss.z);
-        if (Math.abs(bc.c-p.c)<=1&&Math.abs(bc.r-p.r)<=1) damageBoss(1,"poison");
+        if (Math.abs(bc.c-p.c)<=1&&Math.abs(bc.r-p.r)<=1) poisonBoss();
       }
     }
     if (p.life<=0) p.g.visible=false;
@@ -4949,7 +5325,9 @@ function updateFlames(dt,t){
     if (it.life<=0) return;
     it.life-=dt;
     it.g.visible=it.life>0;
-    if (it.life<0.7) it.g.scale.y=clamp(it.life/0.7,0.05,1); else it.g.scale.y=1;
+    if (it.life<1) it.g.scale.y=clamp(it.life,0.05,1); else it.g.scale.y=1;
+    if (it.base) it.base.material.opacity=0.78*clamp(it.life,0,1);
+    if (it.cry) it.cry.material.opacity=0.95*clamp(it.life,0,1);
   });
   iceCubes.forEach(function(ic){
     if (ic.life<=0) return;
@@ -4963,9 +5341,43 @@ function updateFlames(dt,t){
 function updateMonsters(dt,t){
   var pressure=1+clamp((levelTime-55)*0.005,0,0.55);
   monsters.slice().forEach(function(m){
+    if (m.dead) return;
     m.hitFlash=Math.max(0,m.hitFlash-dt);
-    var frozen=m.frozen>0;
-    if (frozen){
+    /* stepping on ice freezes solid; stays frozen while the ice lasts */
+    if (STATE==="playing"){
+      var iceCell=cellOf(m.x,m.z);
+      if (iceTileAt(iceCell.c,iceCell.r)){
+        if (m.frozen<=0){
+          freezeFx(m.x,m.z); spawnIceCube(m.x,m.z,1,3.4);
+          spawnDmgNum(m.x,1.25,m.z,T("frozenWord"),"#7ed8ff",true);
+          SFX.freeze();
+        }
+        m.frozen=Math.max(m.frozen,1.1);
+      }
+    }
+    /* contagious poison: green, spreads on touch, dead in 5s */
+    if (m.poisonedT>0&&STATE==="playing"){
+      m.poisonedT-=dt;
+      if (m.poisonGlow) m.poisonGlow.material.opacity=0.55+Math.sin(t*9+m.phase)*0.25;
+      if (Math.random()<0.35)
+        spawnP(m.x+rr(-0.3,0.3),0.75,m.z+rr(-0.3,0.3),0,rr(0.5,1),0,0.55,
+          pick([0x4fe34a,0xa8f47a]),0.5,0.4);
+      monsters.forEach(function(o){
+        if (o!==m&&!o.dead&&o.poisonedT<=0&&Math.hypot(o.x-m.x,o.z-m.z)<0.72)
+          infectMonster(o);
+      });
+      if (m.poisonedT<=0){
+        spawnDmgNum(m.x,1.35,m.z,T("poisoned"),"#5ee85a",true);
+        damageMonster(m,999,"poison");
+        return;
+      }
+    }
+    m.paralysedT=Math.max(0,(m.paralysedT||0)-dt);
+    if (m.paralysedT>0&&Math.random()<0.5)
+      spawnP(m.x+rr(-0.35,0.35),rr(0.3,0.9),m.z+rr(-0.35,0.35),0,0.6,0,0.35,
+        pick([0xffe29a,0xffd166]),0.45,0);
+    var frozen=m.frozen>0||m.paralysedT>0;
+    if (m.frozen>0){
       m.frozen-=dt;
       if (Math.random()<0.2)
         spawnP(m.x+rr(-0.3,0.3),0.7,m.z+rr(-0.3,0.3),0,0.4,0,0.5,0xbfeaff,0.5,0);
@@ -5007,7 +5419,8 @@ function updateMonsters(dt,t){
     }
     /* model anim */
     var hop=m.def.fly?0.22+Math.sin(t*7+m.phase)*0.09:Math.abs(Math.sin(t*8+m.phase))*0.1;
-    m.model.position.set(m.x,frozen?0:hop,m.z);
+    var jitter=m.paralysedT>0?rr(-0.045,0.045):0;
+    m.model.position.set(m.x+jitter,frozen?0:hop,m.z+jitter);
     if (m.dirX||m.dirZ){
       var targetAngle=Math.atan2(m.dirX,m.dirZ);
       var cur=m.model.rotation.y, diff=targetAngle-cur;
@@ -5023,14 +5436,19 @@ function updateMonsters(dt,t){
       m.model.userData.wingL.rotation.z=flap;
       m.model.userData.wingR.rotation.z=-flap;
     }
-    /* contact damage */
-    if (STATE==="playing"&&player&&!player.dead&&!frozen){
-      if (Math.hypot(m.x-player.x,m.z-player.z)<0.62) hurtPlayer(m.x,m.z);
+    /* contact: frozen monsters shatter on touch, others hurt you */
+    if (STATE==="playing"&&player&&!player.dead&&player.dying<=0){
+      if (Math.hypot(m.x-player.x,m.z-player.z)<0.66){
+        if (m.frozen>0) damageMonster(m,1,"touch");
+        else if (m.paralysedT>0){ /* twitching, harmless */ }
+        else hurtPlayer(m.x,m.z);
+      }
     }
     /* standing in flame */
     if (STATE==="playing"){
       var mc=cellOf(m.x,m.z);
-      if (flameAt(mc.c,mc.r)&&m.hitFlash<=0) damageMonster(m,1,"normal");
+      var fl=flameAt(mc.c,mc.r);
+      if (fl&&fl.kind!=="freeze"&&m.hitFlash<=0) damageMonster(m,1,"normal");
     }
   });
 }
@@ -5047,6 +5465,7 @@ function bossAbility(){
     if (Math.hypot(player.x-boss.x,player.z-boss.z)<3.1){
       player.iceSlowT=1.6; toast(T("frozen"));
     }
+    boss.iceImmuneT=Math.max(boss.iceImmuneT||0,7);
     burst(boss.x,0.7,boss.z,42,[0xbfeaff,0x7ed8ff,0xffffff],3,3.6,0.7);
   } else if (boss.kind==="dragon"){
     SFX.bigBoom(); fxFlash("rgba(255,110,40,.5)",0.8);
@@ -5101,8 +5520,37 @@ function bossAbility(){
 function updateBoss(dt,t){
   if (!boss||boss.dead) return;
   boss.hitFlash=Math.max(0,boss.hitFlash-dt);
-  var frozen=boss.frozen>0;
-  if (frozen) boss.frozen-=dt;
+  boss.iceImmuneT=Math.max(0,(boss.iceImmuneT||0)-dt);
+  if (STATE==="playing"){
+    var bossCell=cellOf(boss.x,boss.z);
+    if (boss.frozen<=0&&boss.iceImmuneT<=0&&iceTileAt(bossCell.c,bossCell.r)){
+      boss.frozen=1.8; boss.iceImmuneT=4.5;
+      freezeFx(boss.x,boss.z); spawnIceCube(boss.x,boss.z,2.1,1.8);
+      spawnDmgNum(boss.x,2.2,boss.z,T("frozenWord"),"#7ed8ff",true);
+      SFX.freeze();
+    }
+    if (boss.poisonedT>0){
+      boss.poisonedT-=dt; boss.poisonTickT-=dt;
+      if (Math.random()<0.5)
+        spawnP(boss.x+rr(-0.6,0.6),1.3,boss.z+rr(-0.6,0.6),0,rr(0.6,1.1),0,0.6,
+          pick([0x4fe34a,0xa8f47a]),0.6,0.4);
+      monsters.forEach(function(o){
+        if (!o.dead&&o.poisonedT<=0&&Math.hypot(o.x-boss.x,o.z-boss.z)<1.5)
+          infectMonster(o);
+      });
+      if (boss.poisonTickT<=0&&boss.poisonedT>0){
+        boss.poisonTickT=1;
+        damageBoss(1,"poison");
+        if (!boss) return;
+      }
+    }
+  }
+  boss.paralysedT=Math.max(0,(boss.paralysedT||0)-dt);
+  if (boss.paralysedT>0&&Math.random()<0.6)
+    spawnP(boss.x+rr(-0.7,0.7),rr(0.6,1.8),boss.z+rr(-0.7,0.7),0,0.7,0,0.4,
+      pick([0xffe29a,0xffd166]),0.55,0);
+  var frozen=boss.frozen>0||boss.paralysedT>0;
+  if (boss.frozen>0) boss.frozen-=dt;
   boss.stateT-=dt;
   if (STATE==="playing"&&!frozen&&player&&!player.dead){
     var dx=player.x-boss.x, dz=player.z-boss.z, dist=Math.hypot(dx,dz)||1;
@@ -5345,6 +5793,7 @@ window.__btSnapshot=function(){
     bombs:bombs.length,
     bombCells:bombs.map(function(b){ return {c:b.c,r:b.r,pass:b.passThrough,timer:+b.timer.toFixed(2)}; }),
     monsters:monsters.length, boss:!!boss, bossKind:boss?boss.kind:null, bossHp:boss?boss.hp:0,
+    door:exitDoor?{c:exitDoor.c,r:exitDoor.r,found:exitDoor.found,unlocked:doorUnlocked()}:null,
     soft:Object.keys(softBlocks).length, powerups:powerups.length,
     cam:{az:+camAz.toFixed(2),pol:+camPol.toFixed(2),zoom:+camZoom.toFixed(2)},
     rotated:isRotated(), hostEmbedded:!!window.__hostEmbedded, hostBottom:HOST_BOTTOM, view:{w:viewW(),h:viewH()}, muted:muted, bgm:bgmOn,
@@ -5383,6 +5832,8 @@ function animate(){
         if (clearTimer<=0) nextLevel();
       }
     }
+    updateExitDoor(dt,t);
+    updateDmgNums(dt);
     updateFlames(dt,t);
     updateParticles(dt);
     updateAmbient(dt,t);
