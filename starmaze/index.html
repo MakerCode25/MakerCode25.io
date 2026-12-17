@@ -44,6 +44,8 @@
   #lives{display:flex;gap:2px;align-items:center;padding:0 4px}
   #lives svg{width:19px;height:19px}
   #lives .lost{opacity:.22;filter:grayscale(1)}
+  #lives.gain svg{animation:lifePop .6s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes lifePop{0%{transform:scale(1)}40%{transform:scale(1.55)}100%{transform:scale(1)}}
   .iconBtn{pointer-events:auto;width:40px;height:40px;flex:none;border-radius:12px;border:2px solid rgba(255,255,255,.18);
     background:rgba(255,255,255,.10);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit}
   .iconBtn:active{transform:scale(.93)}
@@ -106,6 +108,7 @@
   #powerBtn[data-type="ghost"]{background:linear-gradient(160deg,#9a6bff,#5b2ee0)}
   #powerBtn[data-type="magnet"]{background:linear-gradient(160deg,#ff6b5e,#c21807)}
   #powerBtn[data-type="freeze"]{background:linear-gradient(160deg,#4dd0e1,#0a7fa8)}
+  #powerBtn[data-type="heart"]{background:linear-gradient(160deg,#ff7a9c,#d81b4f)}
   #powerBtn[data-type="mystery"]{background:linear-gradient(160deg,#ffc93e,#ff7a1a)}
   #powerBtn.rolling{animation:slotShake .12s linear infinite;border-color:#fff}
   @keyframes slotShake{0%{transform:translate(0,0) rotate(-1.6deg)}50%{transform:translate(1.5px,-1.5px) rotate(1.6deg)}100%{transform:translate(-1.5px,1px) rotate(-1.6deg)}}
@@ -125,6 +128,7 @@
     text-shadow:0 2px 0 #a85400,0 0 14px rgba(255,180,0,.85),0 5px 12px rgba(0,0,0,.5);
     animation:popFloat 1.05s cubic-bezier(.16,.9,.3,1) forwards}
   .scorePop.big{font-size:clamp(34px,8vw,54px);color:#ffe9a3}
+  .scorePop.heart{color:#ffb3c6;text-shadow:0 2px 0 #a4133c,0 0 16px rgba(255,77,109,.9),0 5px 12px rgba(0,0,0,.5)}
   .scorePop small{display:block;text-align:center;font-size:.42em;color:#fff;letter-spacing:.08em}
   @keyframes popFloat{0%{opacity:0;margin-top:14px;scale:.5}18%{opacity:1;scale:1.18}
     32%{scale:1}72%{opacity:1}100%{opacity:0;margin-top:-74px;scale:1.02}}
@@ -310,7 +314,7 @@
   @media (prefers-reduced-motion:reduce){
     #powerBtn.ready{animation:none}
     body.hunting #huntVignette,body.hunting.urgent #huntVignette{animation:none}
-    #powerBtn.rolling,#powerBtn.pop{animation:none}
+    #powerBtn.rolling,#powerBtn.pop,#lives.gain svg{animation:none}
     #rotateOverlay svg.phone{animation:none}
   }
 </style>
@@ -488,7 +492,7 @@ var LANG = {
     themes:["Chibi Town","Candy World","Neon Night","Forest Village"],
     level:function(n){return "Level "+n;}, score:"SCORE",
     how:"How to play",
-    howLine:"Move with the joystick, swipe, WASD or arrow keys. Grab a power-up bubble or ? box and it lands in the item slot at the bottom-right — tap the slot (or Space) to use it. The empty slot just shows a grey ?. Three power-up pickups (one is always a ? box) and four Big Energy Stars appear every level. The camera starts zoomed in following you — zoom out any time to see the whole maze. Camera: pinch to zoom and twist to rotate, or tap the small camera button (bottom right) for + / − zoom, rotate, and 3D / TOP view buttons — it tucks itself away. Clear levels to rotate through all four worlds. Maze size and monster count cap out, but monster speed keeps rising every level with no limit! Extra life every 5 levels! On a phone, Play turns the game landscape for you — the LANDSCAPE button (menu / pause) toggles it, no need to unlock phone rotation.",
+    howLine:"Move with the joystick, swipe, WASD or arrow keys. Grab a power-up bubble or ? box and it lands in the item slot at the bottom-right — tap the slot (or Space) to use it. The empty slot just shows a grey ?. Three power-up pickups (one is always a ? box) and four Big Energy Stars appear every level. Very rarely, a pink Extra-Life Heart bubble appears instead of a normal power-up — grab it for +1 life instantly (max 5 lives; if full, +500 points). The camera starts zoomed in following you — zoom out any time to see the whole maze. Camera: pinch to zoom and twist to rotate, or tap the small camera button (bottom right) for + / − zoom, rotate, and 3D / TOP view buttons — it tucks itself away. Clear levels to rotate through all four worlds. Maze size and monster count cap out, but monster speed keeps rising every level with no limit! Extra life every 5 levels! On a phone, Play turns the game landscape for you — the LANDSCAPE button (menu / pause) toggles it, no need to unlock phone rotation.",
     legend:[
       ["#8b5cf6","<b>Purple Brute</b> — chases you down the shortest path."],
       ["#ef4444","<b>Crab Bot</b> — ambushes where you are heading."],
@@ -498,6 +502,7 @@ var LANG = {
       ["i-ghost","<b>Ghost</b> — invisible for 6s; monsters can't see you."],
       ["i-magnet","<b>Magnet</b> — nearby stars fly to you for 8s."],
       ["i-snow","<b>Snowflake Freeze</b> — all monsters freeze into solid ice blocks for 4s. Ice blocks your path — you can't pass through!"],
+      ["i-heart","<b>Extra-Life Heart</b> — very rare! A pink heart bubble sometimes appears instead of a normal power-up. Grab it for +1 life instantly (max 5 lives; if full, +500 points)."],
       ["i-question","<b>Mystery Box</b> — random power-up, small chance of invincible!"],
       ["i-star","<b>Big Energy Star</b> — eat one to turn invincible and HUNT: music speeds up, monsters turn blue and flee, touch them to eat them for big points!"]
     ],
@@ -511,16 +516,17 @@ var LANG = {
     doorOpen:"The door is open!", doorOpenSub:"Head for the glowing door at the top",
     starsLeft:function(n){return n+" stars to go!";},
     gotPower:function(name){return name+" ready — tap the button!";},
-    powerNames:{speed:"Turbo",ghost:"Ghost",magnet:"Magnet",freeze:"Freeze",mystery:"Mystery Box"},
+    powerNames:{speed:"Turbo",ghost:"Ghost",magnet:"Magnet",freeze:"Freeze",mystery:"Mystery Box",heart:"+1 Life"},
     powerDesc:{speed:"Run much faster for 6s",ghost:"Monsters can't see you for 6s",
       magnet:"Nearby stars fly to you for 8s",freeze:"Monsters become solid ice blocks for 4s — they block your path!",
-      mystery:"Random power-up!"},
-    powerIntro:"Power-ups are the big coloured bubbles with an icon inside (bolt / ghost / magnet / snowflake) and the orange ? box — not stars. Grab one and it lands in the item slot at the bottom-right; tap the slot to use it. A ? box rolls a random power-up in the slot. The big gold Energy Stars are different: eat one to go invincible and hunt the monsters!",
+      mystery:"Random power-up!",heart:"Extra life added instantly — max 5 lives"},
+    powerIntro:"Power-ups are the big coloured bubbles with an icon inside (bolt / ghost / magnet / snowflake) and the orange ? box — not stars. Grab one and it lands in the item slot at the bottom-right; tap the slot to use it. A ? box rolls a random power-up in the slot. Very rarely a pink heart bubble appears instead: grab it and you gain +1 life instantly — the item slot flashes the heart, no need to tap it (max 5 lives). The big gold Energy Stars are different: eat one to go invincible and hunt the monsters!",
     powerBtn:"Power-up", useIt:"TAP TO USE", powerEmptySub:"Grab an orb",
     rolling:"Rolling…", jackpot:"JACKPOT! Invincible!",
     noPower:"No power-up yet — grab a glowing orb!",
     ouch:"Ouch!", livesLeft:function(n){return n+(n===1?" life":" lives")+" left";},
-    extraLife:"Extra life!",
+    extraLife:"Extra life!", livesFull:"Lives full",
+    heartAppeared:"Extra-Life Heart appeared!", heartAppearedSub:"Grab the pink heart for +1 life!",
     rotateTitle:"Rotate your phone",
     rotateText:"Tap LANDSCAPE and the game turns sideways for you — no need to unlock your phone's rotation.",
     portraitAnyway:"Play in portrait anyway",
@@ -541,7 +547,7 @@ var LANG = {
     themes:["Q版小镇","糖果世界","夜光霓虹","森林村庄"],
     level:function(n){return "第 "+n+" 关";}, score:"分数",
     how:"玩法说明",
-    howLine:"用摇杆、滑动、WASD 或方向键移动。捡到道具泡泡或问号盒子后，道具会进右下角道具栏，点道具栏（或空格）使用；没道具时道具栏是空的灰色问号。每关有 3 个道具（其中一个必是问号盒子）和 4 颗大能量星。镜头默认放大跟随主角，随时缩小看全图。视角：双指捏合缩放、双指旋转角度，或点右下角小相机按钮打开 + / − 缩放、旋转、3D / 俯视 按钮，它会自己收起。过关后四个世界轮流换。迷宫大小和怪兽数量有上限，但怪兽速度每关继续涨，没有上限！每 5 关奖励一条命！手机上点开始会自动横屏——LANDSCAPE 按钮（菜单 / 暂停里）可以开关，不用解锁手机旋转。",
+    howLine:"用摇杆、滑动、WASD 或方向键移动。捡到道具泡泡或问号盒子后，道具会进右下角道具栏，点道具栏（或空格）使用；没道具时道具栏是空的灰色问号。每关有 3 个道具（其中一个必是问号盒子）和 4 颗大能量星。极少数时候，粉色加命爱心泡泡会代替普通道具出现——捡到立刻 +1 条命（最多 5 条，满了 +500 分）。镜头默认放大跟随主角，随时缩小看全图。视角：双指捏合缩放、双指旋转角度，或点右下角小相机按钮打开 + / − 缩放、旋转、3D / 俯视 按钮，它会自己收起。过关后四个世界轮流换。迷宫大小和怪兽数量有上限，但怪兽速度每关继续涨，没有上限！每 5 关奖励一条命！手机上点开始会自动横屏——LANDSCAPE 按钮（菜单 / 暂停里）可以开关，不用解锁手机旋转。",
     legend:[
       ["#8b5cf6","<b>紫色小恶魔</b>——走最短路线死追你。"],
       ["#ef4444","<b>螃蟹机器人</b>——埋伏在你前进的方向。"],
@@ -551,6 +557,7 @@ var LANG = {
       ["i-ghost","<b>幽灵隐身</b>——6 秒内怪兽看不到你。"],
       ["i-magnet","<b>磁铁</b>——8 秒内附近星星自动飞向你。"],
       ["i-snow","<b>雪花冰冻</b>——所有怪兽冻成冰块 4 秒。冰块是实心的，会挡路，不能穿过！"],
+      ["i-heart","<b>加命爱心</b>——非常稀有！粉色爱心大泡泡极少数时候会代替普通道具出现，捡到立刻 +1 条命（最多 5 条，满了 +500 分）。"],
       ["i-question","<b>问号盒子</b>——随机给一种道具，小概率直接无敌！"],
       ["i-star","<b>大能量星</b>——吃到变无敌反杀：音乐变快变紧张，怪兽变蓝逃跑，碰到就能吃掉拿高分！"]
     ],
@@ -564,16 +571,17 @@ var LANG = {
     doorOpen:"大门打开了！", doorOpenSub:"快去最上面发光的大门",
     starsLeft:function(n){return "还差 "+n+" 颗星星！";},
     gotPower:function(name){return "拿到"+name+"——点按钮使用！";},
-    powerNames:{speed:"加速",ghost:"幽灵",magnet:"磁铁",freeze:"冰冻",mystery:"问号盒子"},
+    powerNames:{speed:"加速",ghost:"幽灵",magnet:"磁铁",freeze:"冰冻",mystery:"问号盒子",heart:"+1 命"},
     powerDesc:{speed:"6 秒内跑得飞快",ghost:"6 秒内怪兽看不到你",
       magnet:"8 秒内附近星星飞向你",freeze:"怪兽冻成冰块 4 秒——冰块会挡路，不能穿过！",
-      mystery:"随机道具！"},
-    powerIntro:"道具是带大图标的彩色大泡泡（闪电 / 幽灵 / 磁铁 / 雪花）和橙色问号盒子，和星星完全不同。捡到后道具会进右下角的道具栏，点道具栏使用。问号盒子会在道具栏里滚动抽奖，随机给一种道具。金色大能量星不一样：吃到变无敌，去反杀怪兽！",
+      mystery:"随机道具！",heart:"捡到立刻加一条命——最多 5 条"},
+    powerIntro:"道具是带大图标的彩色大泡泡（闪电 / 幽灵 / 磁铁 / 雪花）和橙色问号盒子，和星星完全不同。捡到后道具会进右下角的道具栏，点道具栏使用。问号盒子会在道具栏里滚动抽奖，随机给一种道具。极少数时候会出现粉色爱心泡泡：捡到立刻 +1 条命，道具栏会闪一下爱心，不用点它（最多 5 条命）。金色大能量星不一样：吃到变无敌，去反杀怪兽！",
     powerBtn:"道具", useIt:"点我使用", powerEmptySub:"捡发光泡泡",
     rolling:"抽奖中…", jackpot:"大奖！无敌！",
     noPower:"还没有道具——去捡发光的球！",
     ouch:"哎呀！", livesLeft:function(n){return "还剩 "+n+" 条命";},
-    extraLife:"奖励一条命！",
+    extraLife:"奖励一条命！", livesFull:"命已满",
+    heartAppeared:"加命爱心出现了！", heartAppearedSub:"快去捡粉色爱心，+1 条命！",
     rotateTitle:"把手机横过来",
     rotateText:"点 LANDSCAPE 游戏会自动横屏——不用解锁手机旋转。",
     portraitAnyway:"就竖屏玩",
@@ -843,6 +851,18 @@ var AudioSys = {
       this.tone(190,0.14,"sine",0.17,95,t,this.master);
       this.noiseHit(0.06,0.06,"bandpass",1800,t,this.master);
       this.tone(1240,0.09,"sine",0.04,980,t,this.master);
+    } else if (name === "heartSpawn") {
+      /* soft two-note chime: a rare heart just appeared somewhere */
+      [988,1318].forEach(function(f,i){ self.tone(f,0.28,"sine",0.1,null,t+i*0.12,self.master); });
+      this.noiseHit(0.3,0.03,"highpass",8000,t+0.1,this.master);
+    } else if (name === "heart") {
+      /* 1UP fanfare: heartbeat thumps under a rising major arpeggio */
+      this.tone(110,0.16,"sine",0.22,55,t,this.master);
+      this.tone(98,0.15,"sine",0.18,50,t+0.19,this.master);
+      [659,784,988,1318].forEach(function(f,i){ self.tone(f,0.24,"triangle",0.18,null,t+i*0.09); });
+      this.tone(1568,0.36,"sine",0.14,null,t+0.38);
+      this.tone(2093,0.32,"sine",0.08,null,t+0.47);
+      this.noiseHit(0.35,0.04,"highpass",7500,t+0.3,this.master);
     } else if (name === "huntStart") {
       /* rising fanfare + siren sweep: the hunt is ON */
       [523,659,784,1046,1318].forEach(function(f,i){ self.tone(f,0.24,"triangle",0.2,null,t+i*0.07); });
@@ -906,9 +926,14 @@ var THEMES = [
   }
 ];
 var POWER_TYPES = ["speed","ghost","magnet","freeze"];
-var POWER_ICON = { speed:"i-bolt", ghost:"i-ghost", magnet:"i-magnet", freeze:"i-snow", mystery:"i-question" };
-var POWER_COLOR = { speed:0xffb52e, ghost:0x9a6bff, magnet:0xff5252, freeze:0x4dd0e1, mystery:0xff8c1a };
+var POWER_ICON = { speed:"i-bolt", ghost:"i-ghost", magnet:"i-magnet", freeze:"i-snow", mystery:"i-question", heart:"i-heart" };
+var POWER_COLOR = { speed:0xffb52e, ghost:0x9a6bff, magnet:0xff5252, freeze:0x4dd0e1, mystery:0xff8c1a, heart:0xff5c8a };
 var POWER_DUR = { speed:6, ghost:6, magnet:8, freeze:4 };
+/* extra-life heart: instant pickup (not held in the slot), very rare —
+   3% chance to replace a power-up refill, at most once per level,
+   never among the three orbs a level starts with */
+var HEART_CHANCE = 0.03;
+var MAX_LIVES = 5;
 </script>
 <script>
 /* ================= three setup ================= */
@@ -1008,6 +1033,18 @@ function boltGeo(){
     pts.forEach(function(p,i){ if(i===0)s.moveTo(p[0],p[1]); else s.lineTo(p[0],p[1]); });
     s.closePath();
     var g = new THREE.ExtrudeGeometry(s, { depth:0.1, bevelEnabled:true, bevelThickness:0.02, bevelSize:0.02, bevelSegments:1 });
+    g.center(); return g;
+  });
+}
+function heartGeo(){
+  return geo("heart", function(){
+    var s = new THREE.Shape();
+    s.moveTo(0,-0.30);
+    s.bezierCurveTo(-0.42,-0.02,-0.34,0.34,-0.17,0.34);
+    s.bezierCurveTo(-0.06,0.34,0,0.26,0,0.18);
+    s.bezierCurveTo(0,0.26,0.06,0.34,0.17,0.34);
+    s.bezierCurveTo(0.34,0.34,0.42,-0.02,0,-0.30);
+    var g = new THREE.ExtrudeGeometry(s, { depth:0.16, bevelEnabled:true, bevelThickness:0.04, bevelSize:0.04, bevelSegments:2, curveSegments:24 });
     g.center(); return g;
   });
 }
@@ -1235,13 +1272,13 @@ function updateHuntFx(dt){
     st.mesh.scale.set(1,1,0.55+0.65*sk);
   }
 }
-function scorePop(wx,wy,wz,text,sub,big){
+function scorePop(wx,wy,wz,text,sub,big,cls){
   var host = document.getElementById("scorePops");
   if (!host) return;
   var v = new THREE.Vector3(wx,wy,wz).project(camera);
   if (v.z > 1) return;
   var el = document.createElement("div");
-  el.className = "scorePop" + (big ? " big" : "");
+  el.className = "scorePop" + (big ? " big" : "") + (cls ? " "+cls : "");
   el.innerHTML = text + (sub ? "<small>"+sub+"</small>" : "");
   el.style.left = ((v.x*0.5+0.5)*100) + "%";
   el.style.top = ((-v.y*0.5+0.5)*100) + "%";
@@ -1545,7 +1582,7 @@ var G = {
   player:null, monsters:[], powerFields:[], inventory:null,
   effects:{}, invuln:0, monsterDelay:0, powerTimer:6, combo:0, comboTimer:0, eatChain:0,
   time:0, stateTimer:0, shake:0, pendingStart:null, doorAnim:0, lockPop:0, rolling:false,
-  elapsed:0
+  elapsed:0, heartSpawned:false
 };
 var levelGroup = null, doorParts = null, fireflies = null;
 var hero = buildHero();
@@ -1948,7 +1985,7 @@ function mysteryTexture(){
 }
 function buildPowerOrb(type){
   /* Big coloured bubble with a large clear symbol inside — bolt / ghost /
-     magnet / snowflake — or an orange ? box. Nothing like a gold star. */
+     magnet / snowflake / heart — or an orange ? box. Nothing like a gold star. */
   var g = new THREE.Group();
   var col = POWER_COLOR[type];
   var pad = new THREE.Group(); pad.position.y = -0.66; g.add(pad);
@@ -2013,6 +2050,20 @@ function buildPowerOrb(type){
       icon.add(mesh(rboxGeo(0.22,0.34,0.2,0.03), redMat, sd*0.25,0.1,0,false));
       icon.add(mesh(rboxGeo(0.23,0.18,0.21,0.03), ownMat(0xffffff,0.35), sd*0.25,0.35,0,false));
     });
+  } else if (type === "heart"){
+    var heartEdge = mesh(heartGeo(), ownMat(0x7a0c2e,0.5), 0,0,-0.03,false);
+    heartEdge.scale.set(1.16,1.16,0.7); icon.add(heartEdge);
+    var heartMain = mesh(heartGeo(),
+      ownMat(0xff2e63,0.24,{emissive:new THREE.Color(0xc2183f),emissiveIntensity:0.85}), 0,0,0.02,false);
+    icon.add(heartMain);
+    var shine = mesh(sphereGeo(0.085), ownMat(0xffffff,0.3,{emissive:new THREE.Color(0xffffff),emissiveIntensity:0.7}),
+      -0.16,0.17,0.15,false);
+    shine.scale.set(1,1.5,0.45); shine.rotation.z = 0.5; icon.add(shine);
+    [-1,1].forEach(function(sd){
+      var spark = mesh(starGeo(), ownMat(0xffd1e0,0.35,{emissive:new THREE.Color(0xff5c8a),emissiveIntensity:0.9}),
+        sd*0.4,0.3,0.05,false);
+      spark.scale.setScalar(0.55); icon.add(spark);
+    });
   } else if (type === "mystery"){
     var boxMat = new THREE.MeshStandardMaterial({ map:mysteryTexture(), roughness:0.4,
       emissive:new THREE.Color(0xcc6600), emissiveIntensity:0.35 });
@@ -2035,7 +2086,7 @@ function buildPowerOrb(type){
     }
     icon.add(mesh(sphereGeo(0.11), ownMat(0xffffff,0.32), 0,0,0.04,false));
   }
-  icon.scale.setScalar(type === "mystery" ? 1.05 : 1.28);
+  icon.scale.setScalar(type === "mystery" ? 1.05 : (type === "heart" ? 1.22 : 1.28));
   g.add(icon);
   return { group:g, icon:icon, orb:orb, ring:ring, pad:pad, glow:glow, orbit:orbit };
 }
@@ -2212,7 +2263,7 @@ function buildLevel(level){
   G.effects = {}; G.invuln = 0; G.monsterDelay = 0.9;
   if (typeof setHuntFx === "function") setHuntFx(false);
   if (typeof cancelRoll === "function") cancelRoll();
-  G.powerTimer = 7; G.powerFields = []; G.bigStars = []; G.combo = 0; G.elapsed = 0; G.eatChain = 0;
+  G.powerTimer = 7; G.powerFields = []; G.bigStars = []; G.combo = 0; G.elapsed = 0; G.eatChain = 0; G.heartSpawned = false;
   disposeGroup(levelGroup);
   levelGroup = new THREE.Group();
   scene.add(levelGroup);
@@ -2686,6 +2737,24 @@ function updatePowerBtn(){
     btn.classList.remove("ready"); btn.classList.add("empty");
   }
 }
+/* extra-life heart is instant, so the slot only flashes the heart as
+   confirmation — any held power-up stays held and usable */
+var heartSlotTimer = null;
+function flashHeartSlot(full){
+  if (G.rolling) return; /* the roll animation owns the slot */
+  var btn = $("powerBtn");
+  btn.dataset.type = "heart";
+  btn.classList.add("ready"); btn.classList.remove("empty");
+  $("powerIcon").innerHTML = '<use href="#i-heart"/>';
+  $("powerLabel").textContent = full ? "+500" : T().powerNames.heart;
+  $("powerSub").textContent = full ? T().livesFull : T().extraLife;
+  btn.setAttribute("aria-label", full
+    ? T().livesFull+" +500"
+    : T().powerNames.heart+" — "+T().powerDesc.heart);
+  popSlot();
+  clearTimeout(heartSlotTimer);
+  heartSlotTimer = setTimeout(function(){ heartSlotTimer = null; updatePowerBtn(); }, 1700);
+}
 /* ? box: slot rolls through the icons, then settles (Mario Kart style) */
 var rollTimer = null;
 function cancelRoll(){
@@ -2853,7 +2922,7 @@ function levelClear(){
   var bonus = 200 + G.level*50;
   G.score += bonus;
   var extra = false;
-  if (G.level % 5 === 0 && G.lives < 5){ G.lives++; extra = true; }
+  if (G.level % 5 === 0 && G.lives < MAX_LIVES){ G.lives++; extra = true; }
   save.highest = Math.max(save.highest, G.level+1);
   save.best = Math.max(save.best, G.score);
   persist();
@@ -2910,7 +2979,7 @@ function resumeGame(){
 
 /* ================= power-ups ================= */
 var POWER_FIELD_TARGET = 3;
-function spawnPowerField(){
+function spawnPowerField(allowHeart, forceType){
   if (!G.player || G.powerFields.length >= POWER_FIELD_TARGET) return null;
   var p = entityPos(G.player);
   /* prefer a type not already on the field */
@@ -2922,6 +2991,10 @@ function spawnPowerField(){
      after that one shows up about a third of the time */
   if (present.indexOf("mystery") === -1 &&
       (G.powerFields.length === 0 || Math.random() < 0.34)) type = "mystery";
+  /* very rare extra-life heart replaces a refill orb, once per level */
+  if (allowHeart && !G.heartSpawned && present.indexOf("heart") === -1 &&
+      Math.random() < HEART_CHANCE) type = "heart";
+  if (forceType) type = forceType;
   function options(minGap){
     var out = [];
     for (var y=1;y<G.rows-1;y++) for (var x=1;x<G.cols-1;x++){
@@ -2950,8 +3023,15 @@ function spawnPowerField(){
   var w = tileToWorld(tile.x, tile.y);
   built.group.position.set(w.x, 0.66, w.z);
   levelGroup.add(built.group);
-  var pf = { type:type, x:tile.x, y:tile.y, built:built, ttl:30, phase:Math.random()*6 };
+  var pf = { type:type, x:tile.x, y:tile.y, built:built, ttl:(type === "heart" ? 26 : 30), phase:Math.random()*6 };
   G.powerFields.push(pf);
+  if (type === "heart"){
+    G.heartSpawned = true;
+    if (G.state === "playing"){
+      AudioSys.sfx("heartSpawn");
+      toast(T().heartAppeared, T().heartAppearedSub, 2000);
+    }
+  }
   return pf;
 }
 function removePowerField(pf){
@@ -3048,6 +3128,35 @@ function clearEffects(){
   if (G.player) G.player.iceBlockDir = null;
   updateFxChips(true);
 }
+function gainLife(wx, wz){
+  var full = G.lives >= MAX_LIVES;
+  if (full) G.score += 500;
+  else { G.lives++; G.score += 100; }
+  burst(wx,0.9,wz,0xff4d6d,44,2.3,2.9,0.95);
+  burst(wx,0.9,wz,0xffffff,24,1.8,2.5,0.85);
+  burst(wx,0.9,wz,0xffd75e,18,1.5,2.2,0.8);
+  spawnShockwave(wx, wz, 0xff4d6d, 2.7);
+  spawnShockwave(wx, wz, 0xffffff, 1.8);
+  for (var hi=0;hi<12;hi++){
+    var ha = (hi/12)*Math.PI*2 + Math.random()*0.5;
+    spawnFxStar(wx,1.0,wz, hi%3===0 ? 0xffffff : (hi%3===1 ? 0xff8fab : 0xffd75e),
+      0.5+Math.random()*0.4, 0.8+Math.random()*0.3,
+      Math.cos(ha)*1.6, 2.6+Math.random()*1.2, Math.sin(ha)*1.6, 3.6);
+  }
+  scorePop(wx, 1.85, wz, full ? "+500" : T().powerNames.heart,
+    full ? T().livesFull : T().extraLife, true, "heart");
+  AudioSys.sfx("heart");
+  toast(full ? T().livesFull+"!" : T().powerNames.heart+"!",
+    full ? "+500" : T().livesLeft(G.lives), 2200);
+  flashHeartSlot(full);
+  updateHUD();
+  var livesEl = $("lives");
+  livesEl.classList.remove("gain"); void livesEl.offsetWidth;
+  livesEl.classList.add("gain");
+  setTimeout(function(){ livesEl.classList.remove("gain"); }, 700);
+  G.shake = Math.max(G.shake, 0.1);
+  return !full;
+}
 function activatePower(){
   if (G.state !== "playing" || G.rolling) return;
   if (!G.inventory){
@@ -3057,6 +3166,11 @@ function activatePower(){
   }
   var type = G.inventory;
   G.inventory = null;
+  if (type === "heart"){ /* instant item: never normally held */
+    var hw = tileToWorld(entityPos(G.player).x, entityPos(G.player).y);
+    gainLife(hw.x, hw.z);
+    return;
+  }
   G.effects[type] = POWER_DUR[type];
   updatePowerBtn(); updateFxChips(true);
   toast(T().powerNames[type]+"!", T().powerDesc[type], 1700);
@@ -3396,7 +3510,7 @@ function updateGame(dt){
     /* keep three power-up orbs on the field */
     if (G.powerFields.length < POWER_FIELD_TARGET){
       G.powerTimer -= dt;
-      if (G.powerTimer <= 0){ spawnPowerField(); G.powerTimer = 6 + Math.random()*4; }
+      if (G.powerTimer <= 0){ spawnPowerField(true); G.powerTimer = 6 + Math.random()*4; }
     }
     /* frozen monsters are solid: if freeze caught the hero mid-step
        into an ice block's tile, back him out instead of passing through */
@@ -3459,11 +3573,14 @@ function updateGame(dt){
       if (pf.ttl <= 0){ removePowerField(pf); return; }
       var dx2 = pp.x-pf.x, dy2 = pp.y-pf.y;
       if (dx2*dx2+dy2*dy2 < 0.42){
-        G.score += 25;
+        if (pf.type !== "heart") G.score += 25;
         burst(pf.built.group.position.x,0.85,pf.built.group.position.z,POWER_COLOR[pf.type],34,2.1,2.5,0.8);
         spawnShockwave(pf.built.group.position.x, pf.built.group.position.z, POWER_COLOR[pf.type], 1.7);
+        var pfPos = pf.built.group.position;
         removePowerField(pf);
-        if (pf.type === "mystery"){
+        if (pf.type === "heart"){
+          gainLife(pfPos.x, pfPos.z);
+        } else if (pf.type === "mystery"){
           AudioSys.sfx("mystery");
           toast(T().powerNames.mystery+"!", T().powerDesc.mystery, 1500);
           rollMystery();
@@ -3560,6 +3677,12 @@ function updateGame(dt){
     if (pf2.built.orbit){
       pf2.built.orbit.rotation.z += dt*2.4;
       pf2.built.orbit.position.y = bobY;
+    }
+    if (pf2.type === "heart"){
+      var beat = Math.pow(Math.max(0, Math.sin(G.time*4.6+pf2.phase)), 3);
+      pf2.built.icon.scale.setScalar(1.22*(1+beat*0.16));
+      pf2.built.glow.scale.setScalar(2.05+beat*0.75);
+      pf2.built.glow.material.opacity = 0.6+beat*0.3;
     }
     var ps2 = 1 + Math.sin(G.time*3.2+pf2.phase)*0.08;
     pf2.built.pad.scale.set(ps2, 1, ps2);
@@ -3872,6 +3995,11 @@ window.__starMaze = {
     dist:camDistCur, focusX:camFocusX, focusZ:camFocusZ }; },
   startInvincible:startInvincible, spawnPowerField:spawnPowerField,
   rollMystery:rollMystery, eatMonster:eatMonster, AudioSys:AudioSys,
+  spawnHeart:function(){
+    if (G.powerFields.length >= 3) removePowerField(G.powerFields[0]);
+    G.heartSpawned = false;
+    return spawnPowerField(false, "heart");
+  }, gainLife:gainLife,
   goLandscape:goLandscape, stagePoint:stagePoint,
   stageState:function(){ return { landscape:landscapeMode, rotated:isRotatedStage(),
     stageW:stageW(), stageH:stageH(), portrait:isPortrait() }; }
