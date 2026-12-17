@@ -10,3 +10,4 @@ Free browser minigames, one folder per game.
 - `stardefender/` — Star Defender, chibi space shooter (Canvas)
 
 Play via GitHub Pages. No build step, pure static HTML/JS.
+- `bubbledino/` — Bubble Dino, chibi bubble platformer (Canvas)
