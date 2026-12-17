@@ -5,5 +5,7 @@ Free browser minigames, one folder per game.
 - `index.html` — game lobby (Steam-style storefront)
 - `citybreaker/` — CITYBREAKER, mech city-destruction game (Three.js)
 - `bombertown/` — Bomber Town, cute 2.5D bomber arena (Three.js)
+- `starmaze/` — Star Maze, chibi 3D maze chase (Three.js)
+- `tanktown/` — Tank Town, chibi 3D tank defense (Three.js)
 
 Play via GitHub Pages. No build step, pure static HTML/JS.
