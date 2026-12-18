@@ -1,4 +1,4 @@
-# MakerCode Minigames
+# MakerGame Minigames
 
 Free browser minigames, one folder per game.
 
@@ -11,3 +11,4 @@ Free browser minigames, one folder per game.
 
 Play via GitHub Pages. No build step, pure static HTML/JS.
 - `bubbledino/` — Bubble Dino, chibi bubble platformer (Canvas)
+- `digtown/` — Dig Town, chibi 3D digging adventure (Three.js)
