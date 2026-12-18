@@ -13,3 +13,4 @@ Play via GitHub Pages. No build step, pure static HTML/JS.
 - `bubbledino/` — Bubble Dino, chibi bubble platformer (Canvas)
 - `digtown/` — Dig Town, chibi 3D digging adventure (Three.js)
 - `jumptown/` — Jump Town, chibi 3D charge-and-jump (Three.js)
+- `stacktown/` — Stack Town, chibi 3D house stacking (Three.js)
