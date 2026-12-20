@@ -82,6 +82,27 @@
     background: rgba(20,70,45,.6); letter-spacing: 1px; font-variant-numeric: tabular-nums; }
   .buff.warn { background: rgba(214,48,49,.85); animation: buffWarn .45s ease-in-out infinite alternate; }
   @keyframes buffWarn { from{transform:scale(1)} to{transform:scale(1.14)} }
+  /* SCORE x2 fever: score, badge, buff chip and screen edge all blink gold/white */
+  #doubleBadge { display: none; margin-top: 6px; padding: 4px 22px; border-radius: 999px;
+    font-size: 19px; font-weight: 900; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+  body.double-on #doubleBadge { display: inline-block; animation: doubleFlash .34s steps(2,end) infinite; }
+  @keyframes doubleFlash {
+    0%, 100% { background: #ffd93d; color: #7a3d00; transform: scale(1) rotate(-1.5deg);
+      box-shadow: 0 3px 0 #b96a00, 0 8px 22px rgba(255,185,0,.65); }
+    50% { background: #ffffff; color: #e07f13; transform: scale(1.16) rotate(1.5deg);
+      box-shadow: 0 3px 0 #e07f13, 0 8px 30px rgba(255,255,255,.8); } }
+  body.double-on #score { animation: scoreFlash .34s steps(2,end) infinite; }
+  @keyframes scoreFlash {
+    0%, 100% { color: #ffd93d; transform: scale(1);
+      text-shadow: 0 3px 0 rgba(160,90,0,.55), 0 8px 26px rgba(255,185,0,.85); }
+    50% { color: #ffffff; transform: scale(1.1);
+      text-shadow: 0 3px 0 rgba(224,127,19,.6), 0 8px 30px rgba(255,217,61,.95); } }
+  #doubleGlow { inset: 0; opacity: 0;
+    box-shadow: inset 0 0 70px 16px rgba(255,185,0,.8), inset 0 0 150px 44px rgba(255,217,61,.4); }
+  body.double-on #doubleGlow { animation: glowFlash .34s steps(2,end) infinite; }
+  @keyframes glowFlash { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+  .buff.double { background: #ffd93d; color: #7a3d00; animation: doubleFlash .34s steps(2,end) infinite; }
+  .buff.double.warn { background: rgba(214,48,49,.92); color: #fff; animation-duration: .2s; }
 
   .overlay { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
     align-items: center; justify-content: space-between; pointer-events: none;
@@ -143,12 +164,14 @@
 <div id="stage">
   <div id="game"></div>
   <div class="hud" id="vignette"></div>
+  <div class="hud" id="doubleGlow"></div>
 
   <div class="hud" id="scoreWrap" style="display:none">
     <div id="score">0</div>
     <div id="distLine">0 m · BEST 0</div>
     <div><span id="themeTag">CANDY TOWN</span></div>
     <div><span id="combo"></span></div>
+    <div><span id="doubleBadge">SCORE ×2</span></div>
   </div>
   <div class="hud" id="toast"></div>
   <div class="hud" id="hurry"></div>
@@ -229,29 +252,29 @@ var LANG = "en";
 var STR = {
   en: {
     subtitle: "HOP · DODGE · RIDE",
-    howto: "<b>Tap</b> to hop forward, <b>swipe left / right</b> to dodge cars and grab the <b>coins and items scattered</b> across the lane (or <b>Space</b> + <b>← →</b>). Time your hops: dodge the <b>cars</b>, land on <b>logs &amp; turtles</b> to cross rivers — turtles dive, and <b>falling in the water always drowns you</b>, star or not! The frog sidesteps obstacles by itself, and the grassy banks beside rivers are safe — rest there and time your hop. Grab the orange <b>?</b> box, tap the item slot (or <b>E</b>) to use it — the <b>shield lasts 10 seconds</b> and blinks before it fades. Keep moving: the world creeps up behind you. Candy → Forest → Neon → Desert, forever.",
+    howto: "<b>Tap</b> to hop forward, <b>swipe left / right</b> to dodge cars and grab the <b>coins and items scattered</b> across the lane (or <b>Space</b> + <b>← →</b>). Time your hops: dodge the <b>cars</b>, land on <b>logs &amp; turtles</b> to cross rivers — turtles dive, and <b>falling in the water always drowns you</b>! The frog sidesteps obstacles by itself, and the grassy banks beside rivers are safe — rest there and time your hop. Grab the orange <b>?</b> box, tap the item slot (or <b>E</b>) to use it — the <b>shield lasts 10 seconds</b> and blinks before it fades; <b>SCORE ×2</b> doubles every point for 10 seconds — you flash gold and the music speeds up, but it does <b>not</b> protect you. Keep moving: the world creeps up behind you. Candy → Forest → Neon → Desert, forever.",
     tapHint: "TAP = FORWARD · SWIPE = SIDE",
     play: "PLAY", again: "PLAY AGAIN", menu: "MENU", resume: "RESUME", restart: "RESTART",
     paused: "Paused", over: "Game Over", newBest: "NEW BEST!",
     score: "SCORE", dist: "DISTANCE", coins: "COINS", best: "BEST",
     hurry: "HURRY!", splash: "SPLASH!", crash: "OUCH!", swept: "SWEPT AWAY!", slow: "TOO SLOW!",
     themes: ["CANDY TOWN", "FOREST RIVER", "NEON CITY", "DESERT OASIS"],
-    items: { shield: "SHIELD", slow: "SLOW-MO", star: "STAR POWER", heart: "+1 LIFE", points: "+150 PTS" },
-    gotItem: "Got ", shieldOn: "SHIELD UP! 10s", slowOn: "SLOW-MO!", starOn: "STAR POWER!", lifeUp: "+1 LIFE!",
-    shieldSaved: "SHIELD SAVED YOU!", shieldOff: "SHIELD DOWN", checkpoint: "CHECKPOINT", close: "CLOSE! +15", perfect: "PERFECT! +15", combo: "COMBO x"
+    items: { shield: "SHIELD", slow: "SLOW-MO", double: "SCORE ×2", heart: "+1 LIFE", points: "+150 PTS" },
+    gotItem: "Got ", shieldOn: "SHIELD UP! 10s", slowOn: "SLOW-MO!", doubleOn: "SCORE ×2! 10s", doubleOff: "SCORE ×2 OVER", lifeUp: "+1 LIFE!",
+    shieldSaved: "SHIELD SAVED YOU!", shieldOff: "SHIELD DOWN", checkpoint: "CHECKPOINT", close: "CLOSE!", perfect: "PERFECT!", combo: "COMBO x"
   },
   zh: {
     subtitle: "青 蛙 小 镇",
-    howto: "<b>点按</b>往前跳，<b>左右滑动</b>躲车，去拿<b>散落在各处的金币和道具</b>（或<b>空格</b> + <b>← →</b>）。看准时机：躲开<b>车辆</b>，踩<b>木头和乌龟</b>过河——乌龟会潜水，<b>掉进水里必死</b>，无敌星星也救不了！前面有障碍，青蛙会自动斜跳绕开；河前后的岸是安全的，可以停在岸边等木头、看准再跳。捡橙色 <b>?</b> 箱子，点右下道具格（或按 <b>E</b>）使用——<b>护盾只持续10秒</b>，消失前会闪烁警告。别停下，后面的世界会追上来。糖果 → 森林 → 霓虹 → 沙漠，无限前进。",
+    howto: "<b>点按</b>往前跳，<b>左右滑动</b>躲车，去拿<b>散落在各处的金币和道具</b>（或<b>空格</b> + <b>← →</b>）。看准时机：躲开<b>车辆</b>，踩<b>木头和乌龟</b>过河——乌龟会潜水，<b>掉进水里必死</b>，什么道具都救不了！前面有障碍，青蛙会自动斜跳绕开；河前后的岸是安全的，可以停在岸边等木头、看准再跳。捡橙色 <b>?</b> 箱子，点右下道具格（或按 <b>E</b>）使用——<b>护盾只持续10秒</b>，消失前会闪烁警告；<b>分数 ×2</b> 持续10秒，所有得分翻倍——青蛙金光闪烁、音乐变快，但它<b>不</b>保命，保命的是护盾。别停下，后面的世界会追上来。糖果 → 森林 → 霓虹 → 沙漠，无限前进。",
     tapHint: "点按往前 · 左右滑",
     play: "开始游戏", again: "再来一局", menu: "主菜单", resume: "继续", restart: "重新开始",
     paused: "已暂停", over: "游戏结束", newBest: "新纪录！",
     score: "分数", dist: "距离", coins: "金币", best: "最高",
     hurry: "快跑！", splash: "扑通！", crash: "哎哟！", swept: "被冲走啦！", slow: "太慢啦！",
     themes: ["糖果城镇", "森林河流", "霓虹城市", "沙漠绿洲"],
-    items: { shield: "护盾", slow: "慢动作", star: "无敌星星", heart: "+1 命", points: "+150 分" },
-    gotItem: "获得 ", shieldOn: "护盾开启！10秒", slowOn: "慢动作！", starOn: "无敌星星！", lifeUp: "+1 命！",
-    shieldSaved: "护盾救了你！", shieldOff: "护盾消失", checkpoint: "存档点", close: "好险！+15", perfect: "完美！+15", combo: "连跳 x"
+    items: { shield: "护盾", slow: "慢动作", double: "分数 ×2", heart: "+1 命", points: "+150 分" },
+    gotItem: "获得 ", shieldOn: "护盾开启！10秒", slowOn: "慢动作！", doubleOn: "分数 ×2！10秒", doubleOff: "分数 ×2 结束", lifeUp: "+1 命！",
+    shieldSaved: "护盾救了你！", shieldOff: "护盾消失", checkpoint: "存档点", close: "好险！", perfect: "完美！", combo: "连跳 x"
   }
 };
 function t(k) { return STR[LANG][k]; }
@@ -279,7 +302,7 @@ function applyLang() {
 
 /* ---------------- audio: synth BGM + SFX ---------------- */
 var AC = null, masterGain = null, musicGain = null, muted = false;
-var musicTimer = null, nextNoteTime = 0, stepIdx = 0;
+var musicTimer = null, nextNoteTime = 0, stepIdx = 0, musicPitch = 1;
 function audioInit() {
   if (AC) { if (AC.state === "suspended") AC.resume(); return; }
   try {
@@ -294,6 +317,10 @@ function audioInit() {
 }
 function tone(freq, dur, type, vol, when, slideTo, dest) {
   if (!AC) return;
+  if (dest === musicGain && musicPitch !== 1) {   /* SCORE x2: whole song pitched up */
+    freq *= musicPitch;
+    if (slideTo) slideTo *= musicPitch;
+  }
   var t0 = AC.currentTime + (when || 0);
   var o = AC.createOscillator(), g = AC.createGain();
   o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0);
@@ -384,8 +411,11 @@ function drumNoise(when, dur, vol, type, freq) {
 }
 function scheduleMusic() {
   if (!AC || muted) return;
-  /* each theme keeps its own tempo; distance and star power nudge it up */
-  var speed = 1 + Math.min(0.13, G.dist * 0.0004) + (G.starT > 0 ? 0.15 : 0);
+  /* each theme keeps its own tempo; distance nudges it up, and SCORE x2
+     slams it to 1.5x tempo pitched up a major third so you cannot miss it */
+  var dbl = G.doubleT > 0;
+  var speed = (1 + Math.min(0.13, G.dist * 0.0004)) * (dbl ? 1.5 : 1);
+  musicPitch = dbl ? 1.26 : 1;
   while (nextNoteTime < AC.currentTime + 0.28) {
     var tr = TRACKS[curTrack];
     var s = stepIdx % tr.stepsPerBar;
@@ -488,6 +518,12 @@ function scheduleMusic() {
       if (s === 2) drumNoise(when, 0.05, 0.04, "highpass", 8200);
     }
 
+    if (dbl && playing) {              /* SCORE x2 fever layer over the song */
+      tone(mtof(ch.notes[(s * 2 + (bar % 2)) % ch.notes.length] + 24), spb * 0.7, "sine", 0.045, when, null, musicGain);
+      drumNoise(when, 0.025, s % 2 ? 0.07 : 0.04, "highpass", 9000);
+      if (s % 4 === 2) drumNoise(when, 0.08, 0.1, "bandpass", 2100);
+    }
+
     nextNoteTime += spb;
     stepIdx++;
   }
@@ -503,6 +539,9 @@ var SFX = {
   shieldBreak: function () { noiseBurst(0.25, 0.25, 0, 2400); tone(900, 0.3, "sine", 0.14, 0, 300); },
   shieldOff: function () { tone(880, 0.22, "sine", 0.1, 0, 440); tone(587, 0.3, "sine", 0.08, 0.12, 330); },
   shieldTick: function () { tone(1174, 0.09, "square", 0.06); },
+  doubleOn: function () { [784, 988, 1174, 1568, 2093].forEach(function (f, i) { tone(f, 0.2, "triangle", 0.16, 0.12 + i * 0.07); }); tone(2637, 0.32, "sine", 0.12, 0.5); },
+  doubleOff: function () { [1568, 1174, 988, 784].forEach(function (f, i) { tone(f, 0.2, "triangle", 0.13, i * 0.09); }); },
+  doubleTick: function () { tone(1568, 0.09, "square", 0.07); },
   splash: function () { noiseBurst(0.45, 0.3, 0, 700); tone(500, 0.4, "sine", 0.12, 0, 120); },
   crash: function () { noiseBurst(0.3, 0.35, 0, 500); tone(140, 0.35, "sawtooth", 0.16, 0, 60); },
   horn: function () { tone(370, 0.16, "square", 0.05); tone(466, 0.16, "square", 0.05); },
@@ -836,6 +875,17 @@ var youTex = textTexture(function (g, w, h) {
 }, 160, 96);
 
 
+var x2Tex = textTexture(function (g, w, h) {
+  var grad = g.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, "#ffe066"); grad.addColorStop(1, "#ffb703");
+  g.fillStyle = grad;
+  g.beginPath(); g.roundRect(6, 8, w - 12, h - 16, 34); g.fill();
+  g.strokeStyle = "#ffffff"; g.lineWidth = 9;
+  g.beginPath(); g.roundRect(11, 13, w - 22, h - 26, 29); g.stroke();
+  g.fillStyle = "#7a3d00"; g.font = "900 64px Arial"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("×2", w / 2, h / 2 + 3);
+}, 192, 128);
+
 /* procedural surface textures, tinted per theme by material color */
 function surfTex(draw, rx, ry) {
   var tx = textTexture(draw, 256, 256);
@@ -1142,10 +1192,37 @@ function buildFrog() {
   }
   bubble.visible = false;
   g.add(bubble);
+  /* SCORE x2 fever: hard-blinking gold shell + counter-rotating rings +
+     orbiting coins + a bouncing x2 tag, impossible to miss */
+  var doubleFx = new THREE.Group();
+  var shellMat = new THREE.MeshBasicMaterial({ color: 0xffd93d, transparent: true, opacity: 0.35,
+    blending: THREE.AdditiveBlending, depthWrite: false });
+  var shell = new THREE.Mesh(GEO.sphere, shellMat);
+  shell.scale.set(1.45, 1.3, 1.45); shell.position.y = 0.55;
+  doubleFx.add(shell);
+  var dring1 = part(doubleFx, GEO.torus,
+    new THREE.MeshBasicMaterial({ color: 0xffb703, transparent: true, opacity: 0.95, depthWrite: false }),
+    0, 0.55, 0, 1.9, 1.9, 0.42, Math.PI / 2.3, 0, 0, false);
+  var dring2 = part(doubleFx, GEO.torus,
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthWrite: false }),
+    0, 0.55, 0, 1.68, 1.68, 0.36, Math.PI / 1.7, 0.8, 0, false);
+  var dcoins = [];
+  for (var ci = 0; ci < 6; ci++) {
+    var dcoin = part(doubleFx, GEO.sphere, MAT(0xffd93d, 0.15, 0xffb703, 1.7),
+      0, 0.55, 0, 0.24, 0.24, 0.08, 0, 0, 0, false);
+    dcoins.push(dcoin);
+  }
+  var dtag = new THREE.Sprite(new THREE.SpriteMaterial({ map: x2Tex, transparent: true, depthTest: false }));
+  dtag.scale.set(0.95, 0.63, 1); dtag.position.set(0, 1.98, 0);
+  doubleFx.add(dtag);
+  doubleFx.visible = false;
+  g.add(doubleFx);
   g.traverse(function (o) { if (o.isMesh && o !== ring) o.castShadow = true; });
   bubble.traverse(function (o) { o.castShadow = false; });
+  doubleFx.traverse(function (o) { o.castShadow = false; });
   g.userData = { scarf: scarf, tail1: tail1, tail2: tail2, bubble: bubble, ring: ring, tag: tag,
-    eyes: eyeParts, shieldFx: { u: shieldU, mesh: bubbleMesh, ring1: sring1, ring2: sring2, gems: gems } };
+    eyes: eyeParts, shieldFx: { u: shieldU, mesh: bubbleMesh, ring1: sring1, ring2: sring2, gems: gems },
+    doubleFx: { group: doubleFx, shell: shell, shellMat: shellMat, ring1: dring1, ring2: dring2, coins: dcoins, tag: dtag } };
   return g;
 }
 
@@ -1995,20 +2072,26 @@ var G = {
   lives: 3, checkpoint: 0, facing: 0, faceTarget: 0,
   hop: null, queued: null, rideRow: null,
   camRow: -2.5, creep: -2.5, started: false, time: 0,
-  held: null, rouletteT: 0, shieldT: 0, slowT: 0, starT: 0, invulnT: 0,
+  held: null, rouletteT: 0, shieldT: 0, slowT: 0, doubleT: 0, invulnT: 0,
   dieT: 0, dieKind: "", themeIdx: 0, hornCd: 0, warnCd: 0,
   combo: 0, comboT: 0, shake: 0, calmT: 0
 };
 var ITEM_ICONS = {
   shield: '<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="#fff"/><path d="M12 4.2l5.8 2.2v4.7c0 3.8-2.4 7.2-5.8 8.6-3.4-1.4-5.8-4.8-5.8-8.6V6.4z" fill="#38bdf8"/></svg>',
   slow: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5" fill="#fff"/><circle cx="12" cy="13" r="7" fill="#a78bfa"/><path d="M12 8.5V13l3.5 2" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M9.5 2.5h5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
-  star: '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ffd93d" stroke="#fff" stroke-width="1.4"/></svg>',
+  double: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd93d" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="#e07f13" stroke-width="1.4" stroke-dasharray="2.4 2"/><text x="12" y="16.4" font-size="9.5" font-weight="900" text-anchor="middle" fill="#b96a00">×2</text></svg>',
   heart: '<svg viewBox="0 0 24 24"><path d="M12 21C6 16.5 2.5 13 2.5 9.3 2.5 6.4 4.7 4.5 7.3 4.5c1.9 0 3.6 1 4.7 2.6 1.1-1.6 2.8-2.6 4.7-2.6 2.6 0 4.8 1.9 4.8 4.8 0 3.7-3.5 7.2-9.5 11.7z" fill="#ff5d8f" stroke="#fff" stroke-width="1.4"/></svg>',
   points: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffd93d" stroke="#fff" stroke-width="1.6"/><text x="12" y="16.5" font-size="11" font-weight="900" text-anchor="middle" fill="#b96a00">150</text></svg>',
   "?": '<svg viewBox="0 0 24 24"><text x="12" y="19" font-size="19" font-weight="900" text-anchor="middle" fill="#fff">?</text></svg>'
 };
 var HEART_SVG = '<svg viewBox="0 0 24 24"><path d="M12 21C6 16.5 2.5 13 2.5 9.3 2.5 6.4 4.7 4.5 7.3 4.5c1.9 0 3.6 1 4.7 2.6 1.1-1.6 2.8-2.6 4.7-2.6 2.6 0 4.8 1.9 4.8 4.8 0 3.7-3.5 7.2-9.5 11.7z" fill="#ff5d8f"/></svg>';
 
+/* every point in the game flows through here, so SCORE x2 doubles them all */
+function addScore(n) {
+  var gain = G.doubleT > 0 ? n * 2 : n;
+  G.score += gain;
+  return gain;
+}
 function toast(msg) {
   var el = $("toast");
   el.textContent = msg;
@@ -2028,8 +2111,12 @@ function updateHUD() {
   if (G.shieldT > 0) buffs += '<div class="buff' + (G.shieldT <= 2 ? " warn" : "") + '">' +
     t("items").shield + " " + Math.ceil(G.shieldT) + "s</div>";
   if (G.slowT > 0) buffs += '<div class="buff">' + t("items").slow + " " + Math.ceil(G.slowT) + "s</div>";
-  if (G.starT > 0) buffs += '<div class="buff">' + t("items").star + " " + Math.ceil(G.starT) + "s</div>";
+  if (G.doubleT > 0) buffs += '<div class="buff double' + (G.doubleT <= 2 ? " warn" : "") + '">' +
+    t("items").double + " " + Math.ceil(G.doubleT) + "s</div>";
   $("buffBar").innerHTML = buffs;
+  document.body.classList.toggle("double-on", G.doubleT > 0);
+  if (G.doubleT > 0)
+    $("doubleBadge").textContent = t("items").double + " · " + Math.ceil(G.doubleT) + "s";
   var comboEl = $("combo");
   if (G.combo >= 3) { comboEl.style.display = "inline-block"; comboEl.textContent = t("combo") + G.combo; }
   else comboEl.style.display = "none";
@@ -2132,7 +2219,7 @@ function resetWorld() {
   G.row = 0; G.x = 0; G.maxRow = 0; G.dist = 0; G.score = 0; G.coins = 0;
   G.lives = 3; G.checkpoint = 0; G.hop = null; G.queued = null; G.rideRow = null;
   G.camRow = -2.5; G.creep = -2.5; G.started = false;
-  G.held = null; G.rouletteT = 0; G.shieldT = 0; G.slowT = 0; G.starT = 0; G.invulnT = 0;
+  G.held = null; G.rouletteT = 0; G.shieldT = 0; G.slowT = 0; G.doubleT = 0; G.invulnT = 0;
   G.combo = 0; G.comboT = 0; G.shake = 0; G.calmT = 0;
   G.facing = 0; G.faceTarget = 0; G.themeIdx = 0;
   frog.visible = true;
@@ -2140,6 +2227,7 @@ function resetWorld() {
   frog.rotation.set(0, 0, 0);
   frog.position.set(0, 0, 0);
   frog.userData.bubble.visible = false;
+  frog.userData.doubleFx.group.visible = false;
   updateHUD(); updateItemSlot();
 }
 function startGame() {
@@ -2177,6 +2265,8 @@ function pauseGame(on) {
 }
 function gameOver() {
   G.mode = "over";
+  G.doubleT = 0;                       /* fever ends with the run */
+  frog.userData.doubleFx.group.visible = false;
   document.body.classList.remove("playing");
   var isBest = G.score > G.best;
   if (isBest) G.best = G.score;
@@ -2243,12 +2333,12 @@ function landHop() {
   burst(G.x, 0.08, -G.row, 0xffffff, 5, 0.9, 1.1, 0.4, 0.09);
   var landRow = rows[G.row];
   spawnRing(G.x, landRow && landRow.type === "river" ? 0.02 : 0.05, -G.row,
-    landRow && landRow.type === "river" ? 0xbdf3ff : landRow && landRow.type === "road" ? 0xd8d2e0 : 0xd8ffd0,
+    G.doubleT > 0 ? 0xffd93d : landRow && landRow.type === "river" ? 0xbdf3ff : landRow && landRow.type === "road" ? 0xd8d2e0 : 0xd8ffd0,
     landRow && landRow.type === "river" ? 1.1 : 0.75);
   if (G.row > wasRow) {                       /* forward hop: build the combo */
     G.combo = G.comboT > 0 ? G.combo + 1 : 1;
     G.comboT = 1.4;
-    if (G.combo >= 5) G.score += G.combo;
+    if (G.combo >= 5) addScore(G.combo);
     if (G.combo === 5 || G.combo === 10 || G.combo === 20 || G.combo === 35) {
       toast(t("combo") + G.combo + "!");
       SFX.combo(G.combo);
@@ -2256,7 +2346,7 @@ function landHop() {
     }
   }
   if (G.row > G.maxRow) {
-    G.score += (G.row - G.maxRow) * 10;
+    addScore((G.row - G.maxRow) * 10);
     G.maxRow = G.row;
     G.dist = G.maxRow;
   }
@@ -2276,7 +2366,7 @@ function landHop() {
     /* judged the instant the feet touch down: no queued hop can skip the river */
     var sup0 = supportAt(row);
     if (sup0 && Math.abs(G.x - sup0.mesh.position.x) < 0.35 && G.row > wasRow) {
-      G.score += 15; toast(t("perfect")); SFX.plip();
+      toast(t("perfect") + " +" + addScore(15)); SFX.plip();
       spawnRing(G.x, 0.04, -G.row, 0xffffff, 1.5);
     }
     if (!sup0) {
@@ -2307,7 +2397,7 @@ function checkPickups() {
     p.taken = true;
     p.mesh.visible = false;
     if (p.kind === "coin") {
-      G.coins++; G.score += 25;
+      G.coins++; addScore(25);
       burst(p.x, 0.6, -G.row, 0xffd93d, 10, 1.6, 2.6, 0.6, 0.11);
       SFX.coin();
     } else if (p.kind === "heart") {
@@ -2320,7 +2410,7 @@ function checkPickups() {
         G.held = "?"; G.rouletteT = 0.9;
         SFX.pickup(); updateItemSlot();
       } else {
-        G.score += 50; toast("+50");
+        toast("+" + addScore(50));
         SFX.coin();
       }
       burst(p.x, 0.7, -G.row, 0xffb03a, 14, 2, 3, 0.7, 0.13);
@@ -2330,7 +2420,7 @@ function checkPickups() {
 }
 function gainLife() {
   if (G.lives < 5) { G.lives++; toast(t("lifeUp")); }
-  else { G.score += 500; toast("+500"); }
+  else { toast("+" + addScore(500)); }
   burst(G.x, 0.8, -G.row, 0xff8fb8, 16, 2, 3.2, 0.8, 0.13);
   SFX.life();
   updateHUD();
@@ -2347,13 +2437,20 @@ function useItem() {
     toast(t("shieldOn"));
   } else if (item === "slow") {
     G.slowT = 6; toast(t("slowOn"));
-  } else if (item === "star") {
-    G.starT = 6; toast(t("starOn"));
-    burst(G.x, 0.7, -G.row, 0xffd93d, 22, 2.6, 3.4, 0.9, 0.14);
+  } else if (item === "double") {
+    G.doubleT = 10;                       /* timed: 10 seconds of double points */
+    frog.userData.doubleFx.group.visible = true;
+    toast(t("doubleOn"));
+    SFX.doubleOn();
+    burst(G.x, 0.8, -G.row, 0xffd93d, 30, 3, 4, 1, 0.15);
+    burst(G.x, 0.8, -G.row, 0xffffff, 18, 2.2, 3.4, 0.9, 0.12);
+    spawnRing(G.x, 0.3, -G.row, 0xffd93d, 2);
+    spawnRing(G.x, 0.08, -G.row, 0xffffff, 1.4);
+    G.shake = Math.max(G.shake, 0.08);
   } else if (item === "heart") {
     gainLife();
   } else if (item === "points") {
-    G.score += 150; toast("+150");
+    toast("+" + addScore(150));
     burst(G.x, 0.7, -G.row, 0xffd93d, 16, 2.2, 3, 0.8, 0.13);
   }
   updateHUD();
@@ -2361,8 +2458,8 @@ function useItem() {
 function die(kind) {
   if (G.mode !== "playing") return;
   var drowning = kind === "splash" || kind === "swept";
-  if (!drowning && G.invulnT > 0) return;      /* water kills through invuln... */
-  if (kind === "crash" && G.starT > 0) return; /* ...and through star power */
+  if (!drowning && G.invulnT > 0) return;      /* water kills through invuln;
+    SCORE x2 gives no protection at all — only the shield does */
   if (kind === "crash" && G.shieldT > 0) {
     G.shieldT = 0;
     frog.userData.bubble.visible = false;
@@ -2561,15 +2658,44 @@ function updateFrog(dt) {
       burst(frog.position.x + rand(-0.7, 0.7), rand(0.1, 1.2), frog.position.z + rand(-0.7, 0.7),
         G.shieldT <= 2 ? 0xffb03a : 0x7dd3fc, 1, 0.25, 0.7, 0.6, 0.08);
   }
-  if (G.hop && Math.random() < 0.65)        /* hop trail */
-    burst(frog.position.x, frog.position.y + 0.15, frog.position.z, 0xc8ffd8, 1, 0.3, 0.4, 0.45, 0.09);
+  if (G.hop && Math.random() < 0.65)        /* hop trail, gold in fever */
+    burst(frog.position.x, frog.position.y + 0.15, frog.position.z,
+      G.doubleT > 0 ? 0xffd93d : 0xc8ffd8, 1, 0.3, 0.4, 0.45, 0.09);
   /* scarf flutter + ring pulse + invuln blink */
   ud.tail1.rotation.x = 0.35 + Math.sin(G.time * 7) * 0.16;
   ud.tail2.rotation.x = 0.55 + Math.sin(G.time * 7 + 1.2) * 0.2;
   var pulse = 1 + Math.sin(G.time * 4) * 0.06;
   ud.ring.scale.set(1.08 * pulse, 1.08 * pulse, 0.26);
-  if (G.starT > 0 && Math.random() < 0.55)
-    burst(frog.position.x, 0.5, frog.position.z, 0xffd93d, 1, 0.4, 1.4, 0.5, 0.12);
+  /* SCORE x2 fever: hard gold/white blink over the whole frog, faster in
+     the last 2 seconds so the end never sneaks up on the player */
+  if (G.doubleT > 0) {
+    var dfx = ud.doubleFx, dfast = G.doubleT <= 2;
+    dfx.group.visible = true;
+    var blinkOn = Math.floor(G.time * (dfast ? 11 : 6)) % 2 === 0;
+    dfx.shellMat.color.setHex(blinkOn ? 0xffd93d : 0xffffff);
+    dfx.shellMat.opacity = blinkOn ? 0.4 : 0.08;
+    var dp = 1 + Math.sin(G.time * (dfast ? 16 : 9)) * 0.07;
+    dfx.shell.scale.set(1.45 * dp, 1.3 * dp, 1.45 * dp);
+    dfx.ring1.rotation.z = G.time * 3.2;
+    dfx.ring1.rotation.x = Math.PI / 2.3 + Math.sin(G.time * 2.6) * 0.4;
+    dfx.ring1.material.color.setHex(blinkOn ? 0xffb703 : 0xffffff);
+    dfx.ring2.rotation.z = -G.time * 4.4;
+    dfx.ring2.rotation.y = G.time * 1.8;
+    dfx.ring2.material.color.setHex(blinkOn ? 0xffffff : 0xff8c1c);
+    dfx.coins.forEach(function (coin, ci2) {
+      var ca = G.time * 4.2 + ci2 * (Math.PI / 3);
+      coin.position.set(Math.cos(ca) * 0.98, 0.55 + Math.sin(G.time * 5 + ci2 * 1.7) * 0.3, Math.sin(ca) * 0.98);
+      coin.rotation.y = ca + Math.PI / 2;
+    });
+    dfx.tag.position.y = 1.98 + Math.sin(G.time * 6) * 0.09;
+    var dts = blinkOn ? 1.1 : 0.92;
+    dfx.tag.scale.set(0.95 * dts, 0.63 * dts, 1);
+    if (Math.random() < 0.9)
+      burst(frog.position.x + rand(-0.5, 0.5), rand(0.1, 1), frog.position.z + rand(-0.5, 0.5),
+        blinkOn ? 0xffd93d : 0xffffff, 2, 0.5, 1.8, 0.55, 0.13);
+  } else if (ud.doubleFx.group.visible) {
+    ud.doubleFx.group.visible = false;
+  }
   frog.visible = G.invulnT > 0 ? (Math.floor(G.time * 10) % 2 === 0) : frog.visible;
   if (G.mode !== "dying" && G.invulnT <= 0) frog.visible = true;
   ud.tag.material.opacity = G.mode === "menu" ? 0 : 1;
@@ -2585,23 +2711,18 @@ function checkCollisions() {
     for (var i = 0; i < row.vehicles.length; i++) {
       var v = row.vehicles[i];
       if (Math.abs(frog.position.x - v.mesh.position.x) < v.len / 2 + 0.2) {
-        if (G.starT > 0) {
-          burst(v.mesh.position.x, 0.6, -row.idx, 0xffd93d, 8, 2, 2.6, 0.5, 0.12);
-        } else {
-          die("crash");
-          return;
-        }
+        die("crash");                  /* SCORE x2 does not save you */
+        return;
       }
     }
     for (var nm = 0; nm < row.vehicles.length; nm++) {
       var nv = row.vehicles[nm];
       var ndist = Math.abs(frog.position.x - nv.mesh.position.x);
       if (ndist > 13) nv.nm = false;
-      else if (!nv.nm && G.starT <= 0 && ndist > nv.len / 2 + 0.2 && ndist < nv.len / 2 + 0.85 &&
+      else if (!nv.nm && ndist > nv.len / 2 + 0.2 && ndist < nv.len / 2 + 0.85 &&
                (frog.position.x - nv.mesh.position.x) * row.dir > 0) {
         nv.nm = true;                       /* it just whooshed past */
-        G.score += 15;
-        toast(t("close"));
+        toast(t("close") + " +" + addScore(15));
         SFX.whoosh();
         burst(frog.position.x, 0.6, -row.idx, 0xffffff, 8, 1.6, 2, 0.5, 0.1);
         updateHUD();
@@ -2718,18 +2839,34 @@ function loop(now) {
     }
   }
   if (G.slowT > 0) { G.slowT -= dt; if (Math.ceil(G.slowT) !== Math.ceil(G.slowT + dt)) updateHUD(); }
-  if (G.starT > 0) { G.starT -= dt; if (Math.ceil(G.starT) !== Math.ceil(G.starT + dt)) updateHUD(); }
+  if (G.doubleT > 0) {
+    G.doubleT -= dt;
+    if (G.doubleT <= 0) {                   /* 10s up: fever ends, music drops back */
+      G.doubleT = 0;
+      frog.userData.doubleFx.group.visible = false;
+      if (G.mode === "playing") {
+        toast(t("doubleOff"));
+        SFX.doubleOff();
+        burst(G.x, 0.8, -G.row, 0xffd93d, 16, 2, 2.6, 0.8, 0.12);
+        spawnRing(G.x, 0.3, -G.row, 0xffd93d, 1.5);
+      }
+      updateHUD();
+    } else if (Math.ceil(G.doubleT) !== Math.ceil(G.doubleT + dt)) {
+      if (G.doubleT <= 2 && G.mode === "playing") SFX.doubleTick();  /* last-2s warning ticks */
+      updateHUD();
+    }
+  }
   if (G.calmT > 0) G.calmT -= dt;
   if (G.comboT > 0) { G.comboT -= dt; if (G.comboT <= 0 && G.combo > 0) { G.combo = 0; updateHUD(); } }
   if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 0.9);
   if (G.rouletteT > 0) {
     G.rouletteT -= dt;
-    var opts = ["shield", "slow", "star", "points"];
+    var opts = ["shield", "slow", "double", "points"];
     if (Math.random() < 0.12) SFX.roulette();
     $("itemBox").innerHTML = ITEM_ICONS[pick(opts)];
     if (G.rouletteT <= 0) {
       var roll = Math.random();
-      G.held = roll < 0.34 ? "shield" : roll < 0.62 ? "slow" : roll < 0.86 ? "star" : roll < 0.97 ? "points" : "heart";
+      G.held = roll < 0.34 ? "shield" : roll < 0.62 ? "slow" : roll < 0.86 ? "double" : roll < 0.97 ? "points" : "heart";
       toast(t("gotItem") + t("items")[G.held]);
       SFX.useItem();
       updateItemSlot();
@@ -2840,7 +2977,7 @@ requestAnimationFrame(function () {
   requestAnimationFrame(loop);
 });
 /* test hook */
-window.__frog = { G: G, rows: rows, hopForward: hopForward, hopSide: hopSide, tryHop: hopForward, startGame: startGame, useItem: useItem,
+window.__frog = { G: G, rows: rows, hopForward: hopForward, hopSide: hopSide, tryHop: hopForward, startGame: startGame, useItem: useItem, addScore: addScore,
   teleport: function (row) {
     ensureRows(row + 34);
     G.row = row; G.maxRow = row; G.dist = row; G.x = 0;

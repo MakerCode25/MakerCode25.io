@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon Breaker on MakerGame</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',system-ui,sans-serif;background:#1b2838;color:#c7d5e0}
+.top{background:#171a21;padding:14px 4vw;display:flex;gap:34px;align-items:center}
+.logo{font-weight:900;font-size:22px;color:#fff}.logo i{font-style:normal;color:#2a9df4}
+.top a{color:#b8b6b4;text-decoration:none;font-weight:700}.top a.on{color:#fff;text-decoration:underline;text-underline-offset:6px}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 4vw 60px}
+.crumb{color:#8f98a0;font-size:13px}h1{color:#fff;font-size:36px;margin:8px 0 20px}
+.cols{display:grid;grid-template-columns:1.7fr 1fr;gap:26px}
+.mainimg{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.thumbs img{width:100%;aspect-ratio:16/9;object-fit:cover;cursor:pointer;opacity:.75}.thumbs img:hover{opacity:1;outline:2px solid #66c0f4}
+.capsule{width:100%;aspect-ratio:2/3;object-fit:cover}
+.desc{line-height:1.65;margin:16px 0}
+.tags{display:flex;gap:7px;flex-wrap:wrap}.tags i{font-style:normal;background:#2a3f5a;color:#9fd8ff;padding:4px 11px;border-radius:3px;font-size:12px}
+.buy{background:linear-gradient(90deg,#3a4a3a,#2c3a2c);padding:20px;border-radius:6px;margin:26px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.buy h3{color:#fff;font-size:20px}.free{color:#a4d007;font-weight:800}
+.play{background:linear-gradient(90deg,#a4d007,#6a9a06);color:#fff;font-weight:800;font-size:17px;padding:13px 42px;border-radius:4px;text-decoration:none}
+h2{color:#fff;font-size:20px;margin:30px 0 12px;border-bottom:1px solid #3d5a73;padding-bottom:8px}
+ul{line-height:1.9;padding-left:20px}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:20px}.spec div{background:#16202d;padding:16px;border-radius:6px;line-height:1.8;font-size:14px}
+@media(max-width:820px){.cols{grid-template-columns:1fr}.spec{grid-template-columns:1fr}}
+</style></head><body>
+<div class="top"><div class="logo">Maker<i>Game</i></div><a href="../">STORE</a><a class="on" href="../">LIBRARY</a></div>
+<div class="wrap"><div class="crumb">All Games › Arcade Games › Neon Breaker</div><h1>Neon Breaker</h1>
+<div class="cols"><div>
+<img class="mainimg" id="main" src="../assets/neonbreaker-shot1.svg" alt="Neon Breaker screenshot">
+<div class="thumbs">
+<img src="../assets/neonbreaker-shot1.svg" onclick="main.src=this.src" alt="Neon Violet level">
+<img src="../assets/neonbreaker-shot2.svg" onclick="main.src=this.src" alt="Abyss Cyan level">
+<img src="../assets/neonbreaker-shot3.svg" onclick="main.src=this.src" alt="Solar Magenta level">
+<img src="../assets/neonbreaker-shot4.svg" onclick="main.src=this.src" alt="Emerald Gold level">
+</div></div>
+<div><img class="capsule" src="../assets/neonbreaker-cover.svg" alt="Neon Breaker cover">
+<p class="desc">A premium 3D brick breaker. Shatter walls of neon glass with a light ball and a chrome paddle — random layouts every level, iron bricks that never break, gold bricks that take three hits, and a ball that keeps getting faster.</p>
+<div class="tags"><i>Arcade</i><i>Brick Breaker</i><i>Premium 3D</i><i>Neon</i><i>Free to Play</i></div>
+<p class="desc"><b style="color:#fff">Developer:</b> MakerGame<br><b style="color:#fff">Platform:</b> Browser — phone, tablet, PC<br><b style="color:#fff">Languages:</b> English, 中文</p>
+</div></div>
+<div class="buy"><div><h3>Play Neon Breaker</h3><span class="free">Free to Play</span> · No download · No sign-up</div>
+<a class="play" href="./"><svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-1px;margin-right:7px"><path d="M6 3l16 9-16 9z" fill="#fff"/></svg>Play Game</a></div>
+<h2>About This Game</h2>
+<ul>
+<li>Premium 3D, not chibi: neon glass bricks with glowing cores, a chrome paddle with thrusters, light-ball trails, particle and glass-shard explosions, bloom and a reflective floor</li>
+<li>Every level is a fresh random layout; clear every breakable brick to advance, and the ball speeds up a little more each level</li>
+<li>Classic brick rules: normal bricks break in one hit and never get tougher — gold bricks take three hits, iron bricks never break at all</li>
+<li>Full capsule set drops as you play: wide paddle, multi-ball, laser cannons, sticky paddle, slow ball and a shield — extra life and warp (skip level) stay rare</li>
+<li>Four neon themes rotate level by level: Neon Violet, Abyss Cyan, Solar Magenta and Emerald Gold, each with its own synthesized soundtrack</li>
+<li>Drag, mouse or arrow keys to move, tap to launch; combo scoring, 3 lives, English / 中文 toggle</li>
+</ul>
+<h2>System Requirements</h2>
+<div class="spec"><div><b style="color:#fff">Minimum</b><br>Any modern browser<br>Phone, tablet or PC<br>Runs instantly, no download</div>
+<div><b style="color:#fff">Recommended</b><br>Sound on — every theme has its own tune<br>Drag to steer, tap to launch<br>Watch for the rare warp capsule</div></div>
+</div></body></html>

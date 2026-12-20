@@ -15,3 +15,4 @@ Play via GitHub Pages. No build step, pure static HTML/JS.
 - `jumptown/` — Jump Town, chibi 3D charge-and-jump (Three.js)
 - `stacktown/` — Stack Town, chibi 3D house stacking (Three.js)
 - `frogtown/` — Frog Town, endless chibi 3D frog crossing (Three.js)
+- `neonbreaker/` — Neon Breaker, premium 3D neon brick breaker (Three.js)
