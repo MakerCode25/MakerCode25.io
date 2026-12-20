@@ -1,0 +1,1472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<title>Huarong Town · 华容道</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Cinzel","Noto Serif SC",serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 620px at 50% -8%, var(--glow1), transparent 60%),
+      radial-gradient(900px 700px at 88% 108%, var(--glow2), transparent 62%),
+      radial-gradient(700px 520px at 6% 92%, var(--glow3), transparent 60%),
+      linear-gradient(168deg,var(--bgA) 0%,var(--bgB) 52%,var(--bgC) 100%);
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden;
+    transition:background .6s ease,color .6s ease;
+  }
+  /* ---- original Huarong theme: dark lacquer, wood, jade, gold ---- */
+  body{
+    --bgA:#2b301b;--bgB:#151b10;--bgC:#0a1c19;
+    --glow1:rgba(216,180,90,.20);--glow2:rgba(28,96,84,.38);--glow3:rgba(140,80,34,.28);
+    --ink:#f3e5c0;--muted:#9db3a4;--accent:#d8b45a;--accentSoft:#8a6d2f;--accentDeep:#e6c87a;
+    --btnA:#3d2c17;--btnB:#231705;--btnInk:#ecd28f;
+    --statA:rgba(21,36,29,.95);--statB:rgba(10,21,17,.97);
+    --frameA:#96652f;--frameB:#633d19;--frameC:#3d240e;--frameEdge:#2a1808;
+    --boardA:#402813;--boardB:#251305;--gridLine:rgba(216,180,90,.17);
+    --exitGlow:rgba(255,205,100,.48);
+    --primA:#f2d68c;--primB:#c99b3f;--primInk:#3a2808;
+    --panelA:#322612;--panelB:#181006;--shadow:rgba(0,0,0,.58);
+  }
+  #decor{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  #decor svg{width:100%;height:100%;display:block}
+  #decor .floaty{transform-box:fill-box;transform-origin:center;animation:floaty 7s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(7deg)}}
+  :root{--boardW:min(96vw,470px,calc((100dvh - 332px)*0.8))}
+  #sideCol{width:100%;display:flex;flex-direction:column;gap:10px}
+  .wrap{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:10px 12px 18px;display:flex;flex-direction:column;align-items:center;gap:10px}
+
+  header{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .plaque{text-align:left;line-height:1.05}
+  .plaque .zh{
+    font-family:"Noto Serif SC",serif;font-size:36px;letter-spacing:.08em;color:var(--ink);
+    text-shadow:0 2px 0 var(--accentSoft),0 5px 14px var(--shadow);
+  }
+  .plaque .en{margin-top:2px;font-size:9.5px;font-weight:800;letter-spacing:.2em;white-space:nowrap;color:var(--accentDeep)}
+  .head-btns{display:flex;gap:8px}
+  .icon-btn{
+    min-width:44px;height:44px;padding:0 10px;white-space:nowrap;flex:none;border-radius:14px;cursor:pointer;
+    border:1.5px solid var(--accentSoft);color:var(--btnInk);font-family:inherit;font-weight:800;font-size:14px;
+    background:linear-gradient(180deg,var(--btnA),var(--btnB));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px var(--shadow);
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .icon-btn:active{transform:translateY(1px)}
+  .icon-btn svg{width:20px;height:20px;fill:none;stroke:var(--btnInk);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  .levelbar{width:100%;display:grid;grid-template-columns:48px 1fr 48px;gap:7px}
+  .lvl-nav,.lvl-main{
+    min-height:56px;border-radius:16px;cursor:pointer;font-family:inherit;color:var(--btnInk);
+    border:1.5px solid var(--accentSoft);
+    background:linear-gradient(180deg,var(--btnA),var(--btnB));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 5px 14px var(--shadow);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .lvl-nav svg{width:22px;height:22px;fill:none;stroke:var(--btnInk);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .lvl-nav:active,.lvl-main:active{transform:translateY(1px)}
+  .lvl-nav:disabled{opacity:.32;cursor:default}
+  .lvl-nav:disabled:active{transform:none}
+  .lvl-main{gap:12px;padding:4px 10px}
+  .lvl-main .map-ic{width:24px;height:24px;flex:none;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .lvl-main .lvl-txt{display:flex;flex-direction:column;align-items:center;line-height:1.15}
+  .lvl-main .lvl-top{font-size:17px;font-weight:800;letter-spacing:.1em;color:var(--ink)}
+  .lvl-main .lvl-top small{font-size:12px;color:var(--muted)}
+  .lvl-main .lvl-sub{font-size:10.5px;white-space:nowrap;letter-spacing:.06em;color:var(--muted);font-family:"Noto Serif SC",serif;font-weight:700}
+  .lvl-main .lvl-stars{font-size:14px;font-weight:800;color:var(--accentDeep);white-space:nowrap}
+  .lvl-main .lvl-stars small{color:var(--muted);font-size:11px}
+
+  .stats{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .stat{
+    border-radius:14px;padding:6px 4px 5px;text-align:center;
+    border:1.5px solid var(--accentSoft);
+    background:linear-gradient(180deg,var(--statA),var(--statB));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 8px var(--shadow);
+  }
+  .stat .lab{font-size:9.5px;font-weight:800;letter-spacing:.2em;color:var(--muted)}
+  .stat .val{font-size:21px;font-weight:800;color:var(--ink);line-height:1.15;font-variant-numeric:tabular-nums}
+
+  .frame{
+    position:relative;width:var(--boardW);min-width:252px;
+    border-radius:24px;padding:13px 13px 0;
+    background:
+      repeating-linear-gradient(93deg, rgba(0,0,0,.08) 0 2px, transparent 2px 11px),
+      repeating-linear-gradient(88deg, rgba(255,255,255,.09) 0 3px, transparent 3px 15px),
+      linear-gradient(160deg,var(--frameA) 0%,var(--frameB) 52%,var(--frameC) 100%);
+    border:1.5px solid var(--frameEdge);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,.5),
+      inset 0 -4px 10px rgba(0,0,0,.35),
+      0 24px 46px var(--shadow),
+      0 0 44px var(--glow1);
+    transition:background .6s ease;
+  }
+  .frame::before{
+    content:"";position:absolute;inset:6px;border-radius:19px;pointer-events:none;
+    border:1.5px solid rgba(255,255,255,.45);
+  }
+  .board{
+    position:relative;width:100%;aspect-ratio:4/5;border-radius:12px;
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.14), transparent 55%),
+      linear-gradient(175deg,var(--boardA),var(--boardB));
+    box-shadow:inset 0 4px 20px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.18), inset 0 0 60px rgba(0,0,0,.18);
+    touch-action:none;user-select:none;-webkit-user-select:none;
+    transition:background .6s ease;
+  }
+  .board .grid{position:absolute;inset:0;border-radius:12px;pointer-events:none;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), var(--gridLine) calc(25% - 1px) 25%),
+      repeating-linear-gradient(0deg, transparent 0 calc(20% - 1px), var(--gridLine) calc(20% - 1px) 20%);
+  }
+  .board .exit-glow{position:absolute;left:25%;bottom:0;width:50%;height:20%;pointer-events:none;border-radius:8px;
+    background:radial-gradient(90% 100% at 50% 108%, var(--exitGlow), transparent 78%);
+    box-shadow:inset 0 0 0 1.5px var(--accentSoft);
+    animation:exitPulse 2.6s ease-in-out infinite;
+  }
+  @keyframes exitPulse{0%,100%{opacity:.6}50%{opacity:1}}
+
+  .gate{display:flex;height:42px;margin:0 -1px;position:relative}
+  .gate .side{width:25%;position:relative;
+    background:linear-gradient(180deg,var(--frameB),var(--frameC));
+    border-top:1px solid rgba(255,255,255,.3);
+  }
+  .gate .side.l{border-radius:0 0 0 18px}
+  .gate .side.r{border-radius:0 0 18px 0}
+  .gate .mouth{width:50%;position:relative;display:flex;align-items:center;justify-content:center;gap:9px;
+    background:linear-gradient(180deg,var(--exitGlow),rgba(0,0,0,.42) 60%);
+    border-left:2px solid var(--accentSoft);border-right:2px solid var(--accentSoft);
+    border-top:2px solid var(--accentSoft);
+    box-shadow:inset 0 8px 16px rgba(0,0,0,.4),0 0 24px var(--exitGlow);
+    overflow:hidden;
+  }
+  .gate .mouth .gzh{font-family:"Noto Serif SC",serif;font-size:19px;letter-spacing:.34em;text-indent:.34em;color:#fff;text-shadow:0 0 12px var(--accent),0 2px 3px rgba(0,0,0,.6)}
+  .gate .mouth .gen{font-size:8.5px;font-weight:800;letter-spacing:.26em;color:#fff;opacity:.92;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+  .gate.open .mouth{background:linear-gradient(180deg,#ffffff,var(--accentSoft) 60%,var(--accent))}
+
+  /* ---------- pieces ---------- */
+  .piece{position:absolute;left:0;top:0;padding:3.5px;cursor:grab;outline:none;will-change:transform;
+    transition:transform .24s cubic-bezier(.22,.75,.25,1),opacity .3s ease}
+  .board.no-anim .piece{transition:none}
+  .piece.dragging{transition:none;z-index:40!important;cursor:grabbing}
+  .piece.dragging .tile{transform:scale(1.035);box-shadow:0 16px 30px rgba(0,0,0,.45),0 0 0 2px #fff,inset 0 2px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(0,0,0,.3)}
+  .frame.deal{animation:dealIn .42s ease}
+  @keyframes dealIn{from{opacity:.3;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .piece:focus-visible .tile{box-shadow:0 0 0 3px #fff,0 8px 16px rgba(0,0,0,.4)}
+  .tile{
+    position:relative;width:100%;height:100%;border-radius:16px;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:5px 4px;
+    transition:transform .18s ease,box-shadow .18s ease;
+    border:1.5px solid rgba(255,255,255,.85);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,.65),
+      inset 0 -8px 14px rgba(0,0,0,.28),
+      inset 3px 0 9px rgba(255,255,255,.22),
+      inset -3px 0 9px rgba(0,0,0,.16),
+      0 7px 15px rgba(0,0,0,.38);
+  }
+  .tile::before{
+    content:"";position:absolute;inset:4.5px;border-radius:12px;pointer-events:none;z-index:2;
+    border:1.5px solid rgba(255,255,255,.55);
+  }
+  .tile::after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+    background:linear-gradient(118deg, rgba(255,255,255,.42) 0%, rgba(255,255,255,.09) 27%, transparent 46%, transparent 74%, rgba(255,255,255,.14) 100%);
+  }
+  .tile .pattern{position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:radial-gradient(circle,rgba(255,255,255,.34) 2.2px,transparent 2.8px);
+    background-size:19px 19px;background-position:4px 6px}
+  .face{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;flex:none;
+    filter:drop-shadow(0 4px 5px rgba(0,0,0,.28))}
+  .face svg{width:100%;height:auto;display:block}
+  .pname{font-family:"Noto Serif SC",serif;line-height:1.12;text-align:center;
+    color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.45);position:relative;z-index:1;white-space:nowrap}
+  .pen{font-size:8.5px;font-weight:800;letter-spacing:.2em;text-indent:.2em;color:rgba(255,255,255,.94);
+    text-shadow:0 1px 3px rgba(0,0,0,.5);position:relative;z-index:1;white-space:nowrap}
+  .piece.hero .face{width:60%}
+  .piece.hero .pname{font-size:clamp(25px,7.4vw,34px);letter-spacing:.06em}
+  .piece.hero .pen{font-size:10px}
+  .piece.comp .tile{flex-direction:row;gap:6px;padding:5px 10px}
+  .piece.comp .face{width:33%}
+  .piece.comp .names{display:flex;flex-direction:column;align-items:flex-start}
+  .piece.comp .pname{font-size:clamp(16px,5vw,22px)}
+  .piece.gen .face{width:82%}
+  .piece.gen .pname{font-size:clamp(13px,4.1vw,18px)}
+  .piece.gen .pen{font-size:7.5px;letter-spacing:.14em;text-indent:.14em}
+  .piece.mini .face{width:64%}
+  .piece.mini .pname{font-size:clamp(13px,4vw,17px)}
+  .piece.mini .pen{display:none}
+
+  .piece.selected .tile{box-shadow:0 0 0 3px #fff,0 0 26px var(--accent),0 8px 16px rgba(0,0,0,.4)}
+  .piece.hinted .tile{animation:hintPulse .45s ease-in-out 4}
+  @keyframes hintPulse{0%,100%{box-shadow:0 7px 15px rgba(0,0,0,.38)}50%{box-shadow:0 0 0 4px #fff,0 0 36px var(--accent),0 8px 16px rgba(0,0,0,.4)}}
+  .piece.shake .tile{animation:shake .3s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
+  .piece.escaping{transition:transform .92s cubic-bezier(.55,.06,.75,.45),opacity .92s ease-in;opacity:0;z-index:60!important}
+
+  .dir-arrow{
+    position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;z-index:50;cursor:pointer;
+    border:2px solid #fff;color:var(--primInk);
+    background:radial-gradient(circle at 35% 30%,#ffffff,var(--primA) 58%,var(--primB));
+    box-shadow:0 5px 14px rgba(0,0,0,.45),0 0 18px var(--exitGlow);
+    display:flex;align-items:center;justify-content:center;padding:0;
+  }
+  .dir-arrow svg{width:20px;height:20px;fill:none;stroke:var(--primInk);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+  .dir-arrow.hint-arrow{pointer-events:none;animation:arrowBob .45s ease-in-out 4}
+  @keyframes arrowBob{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+
+  .progress{width:var(--boardW);min-width:252px}
+  .progress .plab{display:flex;justify-content:space-between;font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--muted);margin-bottom:4px}
+  .progress .plab b{color:var(--accentDeep)}
+  .ptrack{height:10px;border-radius:6px;background:rgba(0,0,0,.28);border:1.5px solid var(--accentSoft);overflow:hidden;box-shadow:inset 0 2px 5px rgba(0,0,0,.35)}
+  .pfill{height:100%;width:0%;border-radius:6px;transition:width .35s ease;
+    background:linear-gradient(90deg,var(--accent),var(--primA));box-shadow:0 0 12px var(--exitGlow)}
+  .controls{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .controls button{
+    min-height:52px;border-radius:16px;cursor:pointer;padding:5px 2px;
+    border:1.5px solid var(--accentSoft);color:var(--btnInk);font-family:inherit;
+    background:linear-gradient(180deg,var(--btnA),var(--btnB));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 5px 14px var(--shadow);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:13px;font-weight:800;letter-spacing:.04em;
+  }
+  .controls button svg{width:19px;height:19px;fill:none;stroke:var(--btnInk);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+  .controls button:active{transform:translateY(1px)}
+  .controls button:disabled{opacity:.38;cursor:default}
+  .controls button.primary{color:var(--primInk);background:linear-gradient(180deg,var(--primA),var(--primB));border-color:#fff}
+  .controls button.primary svg{stroke:var(--primInk)}
+  .note{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.55;font-family:"Noto Serif SC",serif;font-weight:500;max-width:470px;margin:0}
+  .note b{color:var(--ink)}
+
+  .overlay{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:18px;
+    background:radial-gradient(700px 500px at 50% 38%,var(--glow1),rgba(0,0,0,.55) 78%);backdrop-filter:blur(3px)}
+  .overlay.show{display:flex}
+  .panel{
+    width:min(92vw,420px);border-radius:24px;padding:24px 22px 20px;text-align:center;position:relative;color:var(--ink);
+    background:linear-gradient(165deg,var(--panelA),var(--panelB));
+    border:1.5px solid var(--accentSoft);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 30px 60px rgba(0,0,0,.5),0 0 50px var(--glow1);
+  }
+  .panel::before{content:"";position:absolute;inset:6px;border-radius:19px;border:1.5px solid rgba(255,255,255,.35);pointer-events:none}
+  .panel h2{margin:2px 0 4px;font-family:"Noto Serif SC",serif;font-weight:400;font-size:32px;letter-spacing:.06em;color:var(--ink)}
+  .panel .sub{font-size:11px;font-weight:800;letter-spacing:.3em;color:var(--muted);margin-bottom:14px}
+  .stars{font-size:42px;letter-spacing:.18em;color:rgba(127,127,127,.35);line-height:1;margin:4px 0 10px}
+  .stars span{display:inline-block;animation:starPop .55s cubic-bezier(.2,1.6,.4,1) both}
+  .stars span:nth-child(2){animation-delay:.16s}
+  .stars span:nth-child(3){animation-delay:.32s}
+  .stars .lit{color:#ffd968;text-shadow:0 0 18px rgba(255,205,84,.95)}
+  @keyframes starPop{0%{transform:scale(0) rotate(-40deg);opacity:0}70%{transform:scale(1.35) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+  .win-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 16px}
+  .win-stats .ws{border:1.5px solid var(--accentSoft);border-radius:14px;padding:8px 2px;background:rgba(127,127,127,.12)}
+  .win-stats .ws .l{font-size:9px;font-weight:800;letter-spacing:.2em;color:var(--muted)}
+  .win-stats .ws .v{font-size:21px;font-weight:800;color:var(--ink)}
+  .badge{display:inline-block;padding:3px 14px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.12em;
+    color:var(--primInk);background:linear-gradient(180deg,var(--primA),var(--primB));margin-bottom:8px}
+  .panel .row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+  .panel .row button{
+    min-height:48px;padding:0 20px;border-radius:15px;cursor:pointer;font-family:inherit;font-size:15px;font-weight:800;
+    border:1.5px solid var(--accentSoft);color:var(--btnInk);background:linear-gradient(180deg,var(--btnA),var(--btnB));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 5px 12px var(--shadow);
+  }
+  .panel .row button.primary{color:var(--primInk);background:linear-gradient(180deg,var(--primA),var(--primB));border-color:#fff}
+  .help-body{text-align:left;font-family:"Noto Serif SC",serif;font-size:14.5px;line-height:1.75;color:var(--ink);margin:6px 2px 16px}
+  .help-body b{color:var(--accentDeep)}
+  .help-body .legend{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+  .help-body .lg{flex:1;min-width:104px;border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.5;color:#fff;
+    border:1.5px solid rgba(255,255,255,.7);text-shadow:0 1px 3px rgba(0,0,0,.45)}
+  .help-body .lg b{color:#fff}
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:90}
+
+  .map-panel{width:min(94vw,448px);max-height:88dvh;overflow-y:auto;padding:22px 20px 18px;scrollbar-width:thin}
+  .map-total{font-size:15px;font-weight:800;color:var(--accentDeep);letter-spacing:.06em;margin-bottom:8px}
+  .map-total small{color:var(--muted)}
+  .map-panel .ptrack{margin-bottom:16px}
+  .chapter{margin-bottom:16px;text-align:left}
+  .ch-title{display:flex;align-items:center;gap:9px;margin:0 2px 8px}
+  .ch-dot{width:15px;height:15px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .ch-title .ch-zh{font-family:"Noto Serif SC",serif;font-size:18px;letter-spacing:.1em;color:var(--ink)}
+  .ch-title .ch-en{font-size:9.5px;font-weight:800;letter-spacing:.26em;color:var(--muted)}
+  .ch-title .ch-range{margin-left:auto;font-size:10.5px;color:var(--muted);letter-spacing:.06em;font-weight:700}
+  .lvl-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .lvl-cell{
+    min-height:62px;border-radius:15px;cursor:pointer;padding:6px 2px 5px;font-family:inherit;
+    border:1.5px solid var(--ch,#ccc);color:var(--ink);
+    background:linear-gradient(180deg,var(--btnA),var(--btnB));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 10px var(--shadow);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  }
+  .lvl-cell:active{transform:translateY(1px)}
+  .lvl-cell .ln{font-size:19px;font-weight:800;line-height:1.05;color:var(--ink)}
+  .lvl-cell .ls{font-size:11px;letter-spacing:.14em;color:rgba(127,127,127,.4);line-height:1.1}
+  .lvl-cell .ls .lit{color:#ffb800;text-shadow:0 0 8px rgba(255,190,40,.8)}
+  .lvl-cell .lp{font-size:8.5px;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  .lvl-cell.done{background:linear-gradient(180deg,var(--chA,#888),var(--chB,#555));color:#fff}
+  .lvl-cell.done .ln{color:#fff}
+  .lvl-cell.done .lp{color:rgba(255,255,255,.85)}
+  .lvl-cell.done .ls{color:rgba(255,255,255,.45)}
+  .lvl-cell.done .ls .lit{color:#ffe27a}
+  .lvl-cell.on{border-color:#fff;box-shadow:0 0 0 2px var(--ch),0 0 18px var(--exitGlow),0 5px 12px var(--shadow)}
+  .lvl-cell.locked{opacity:.45;cursor:default}
+  .lvl-cell.locked:active{transform:none}
+  .lvl-cell svg{width:17px;height:17px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+  @media (orientation:landscape) and (max-height:540px){
+    .wrap{max-width:920px;flex-direction:row;align-items:flex-start;justify-content:center;gap:16px;padding-top:8px}
+    .side{width:300px;display:flex;flex-direction:column;gap:10px}
+    :root{--boardW:min(52vw,calc((100dvh - 84px)*0.8))}
+    .progress{width:100%;min-width:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .piece,.tile{transition:none}
+    .board .exit-glow,#decor .floaty{animation:none}
+    .piece.hinted .tile,.dir-arrow.hint-arrow,.stars span,.frame.deal{animation:none}
+  }
+
+  /* ===== original Huarong look ===== */
+  .plaque .zh{
+    font-family:"Noto Serif SC",serif;font-weight:900;font-size:42px;letter-spacing:.1em;
+    background:linear-gradient(180deg,#f9e7ae 8%,#e6c87a 46%,#b98a34 78%,#e9cf8e 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55));
+  }
+  .plaque .en{font-family:"Cinzel",serif;font-size:10.5px;letter-spacing:.44em;color:var(--accent)}
+  .lvl-main .lvl-top{font-family:"Cinzel",serif}
+  .lvl-main .lvl-sub{font-family:"Noto Serif SC",serif}
+  .stat .lab{font-family:"Cinzel",serif;color:#8fae9d}
+  .stat .val{font-family:"Cinzel","Noto Serif SC",serif}
+  .frame{
+    border-radius:26px;
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 8px),
+      repeating-linear-gradient(90deg, rgba(255,220,160,.07) 0 3px, transparent 3px 17px),
+      linear-gradient(160deg,var(--frameA) 0%,var(--frameB) 52%,var(--frameC) 100%);
+  }
+  .board{
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,.20) 0 2px, transparent 2px 9px),
+      repeating-linear-gradient(90deg, rgba(255,214,150,.05) 0 4px, transparent 4px 23px),
+      radial-gradient(120% 90% at 50% 0%, rgba(255,225,170,.13), transparent 55%),
+      linear-gradient(175deg,var(--boardA),var(--boardB));
+  }
+  .gate .mouth{background:linear-gradient(180deg,rgba(255,205,100,.34),rgba(12,7,2,.92) 62%)}
+  .gate .mouth .gzh{font-family:"Noto Serif SC",serif;font-weight:900;color:#ffe9b0;text-shadow:0 0 14px rgba(255,205,100,.85),0 2px 3px rgba(0,0,0,.7)}
+  .gate .mouth .gen{font-family:"Cinzel",serif;color:var(--accent)}
+  .tile{border-radius:13px;border:1.5px solid rgba(240,212,136,.9)}
+  .tile::before{inset:5px;border-radius:9px;border:1px solid rgba(240,212,136,.55)}
+  .tile::after{background:linear-gradient(118deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.06) 28%, transparent 48%, transparent 76%, rgba(255,240,200,.12) 100%)}
+  .tile .pattern{
+    opacity:.55;
+    background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 7px,transparent 7px 19px);
+    background-size:auto;
+  }
+  .piece:not(.hero) .face{display:none}
+  .pname{font-family:"Noto Serif SC",serif;font-weight:900;color:#fff3d6;text-shadow:0 2px 5px rgba(0,0,0,.55)}
+  .pen{font-family:"Cinzel",serif;color:rgba(255,243,214,.92)}
+  .piece.hero .tile{justify-content:center;gap:2px}
+  .piece.hero .face{width:36%}
+  .piece.hero .pname{font-size:clamp(34px,9.5vw,46px);letter-spacing:.14em;text-indent:.14em}
+  .piece.hero .pen{font-size:11px;letter-spacing:.36em;text-indent:.36em}
+  .piece.comp .tile{flex-direction:column;gap:1px;padding:5px 8px}
+  .piece.comp .names{display:flex;flex-direction:column;align-items:center}
+  .piece.comp .pname{font-size:clamp(24px,6.6vw,31px);letter-spacing:.3em;text-indent:.3em}
+  .piece.comp .pen{font-size:9.5px;letter-spacing:.32em;text-indent:.32em}
+  .piece.gen .tile{justify-content:flex-start;padding-top:10px}
+  .piece.gen .pname{writing-mode:vertical-rl;font-size:clamp(23px,6.2vw,29px);letter-spacing:.14em}
+  .piece.gen .pen{writing-mode:vertical-rl;font-size:7px;letter-spacing:.16em;margin-top:5px}
+  .piece.mini .pname{font-size:clamp(30px,8vw,38px)}
+  .piece.mini .pen{display:block;font-size:8px;letter-spacing:.2em;text-indent:.2em;margin-top:2px}
+  .seal{
+    position:absolute;right:9px;bottom:9px;z-index:3;width:23px;height:23px;border-radius:4px;
+    display:none;align-items:center;justify-content:center;transform:rotate(-4deg);
+    background:linear-gradient(160deg,#c03428,#8e1f16);color:#ffe9d6;
+    font-family:"Noto Serif SC",serif;font-weight:900;font-size:13.5px;line-height:1;
+    border:1px solid rgba(255,233,214,.55);box-shadow:0 2px 5px rgba(0,0,0,.4);
+  }
+  .piece.hero .seal,.piece.comp .seal{display:flex}
+  .note{font-family:"Noto Serif SC",serif}
+  .panel h2{font-family:"Noto Serif SC",serif;font-weight:900}
+  .ch-title .ch-zh{font-family:"Noto Serif SC",serif;font-weight:900}
+  .help-body{font-family:"Noto Serif SC",serif}
+  .controls button{font-family:"Cinzel","Noto Serif SC",serif}
+  .icon-btn{font-family:"Noto Serif SC",serif}
+</style>
+</head>
+<body data-theme="huarong">
+<div id="decor" aria-hidden="true"></div>
+<div class="wrap" id="wrap">
+  <div class="side" id="sideCol">
+    <header>
+      <div class="plaque">
+        <div class="zh" id="plaqueZh">华容道</div>
+        <div class="en" id="plaqueEn">HUARONG TOWN</div>
+      </div>
+      <div class="head-btns">
+        <button class="icon-btn" id="langBtn" aria-label="Language">中文</button>
+        <button class="icon-btn" id="soundBtn" aria-label="Sound on or off"></button>
+        <button class="icon-btn" id="helpBtn" aria-label="How to play">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M9.4 9.3c.3-1.5 1.4-2.4 2.7-2.4 1.5 0 2.7 1 2.7 2.3 0 1.8-2.6 2-2.6 3.7"/><circle cx="12.1" cy="17.2" r=".4" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="levelbar" aria-label="Level">
+      <button class="lvl-nav" id="prevLvlBtn" aria-label="Previous level"><svg viewBox="0 0 24 24"><path d="M14.5 5 8 12l6.5 7"/></svg></button>
+      <button class="lvl-main" id="levelBtn" aria-label="Choose level">
+        <svg class="map-ic" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>
+        <span class="lvl-txt">
+          <span class="lvl-top"><span data-i18n="level">LEVEL</span> <span id="lvlNum">1</span><small> / 30</small></span>
+          <span class="lvl-sub" id="lvlChapter"></span>
+        </span>
+        <span class="lvl-stars" id="lvlStars">★ 0<small>/90</small></span>
+      </button>
+      <button class="lvl-nav" id="nextLvlBtn" aria-label="Next level"><svg viewBox="0 0 24 24"><path d="m9.5 5 6.5 7-6.5 7"/></svg></button>
+    </nav>
+
+    <section class="stats">
+      <div class="stat"><div class="lab" data-i18n="moves">MOVES</div><div class="val" id="stMoves">0</div></div>
+      <div class="stat"><div class="lab" data-i18n="par">PAR</div><div class="val" id="stPar">–</div></div>
+      <div class="stat"><div class="lab" data-i18n="time">TIME</div><div class="val" id="stTime">0:00</div></div>
+      <div class="stat"><div class="lab" data-i18n="best">BEST</div><div class="val" id="stBest">–</div></div>
+    </section>
+  </div>
+
+  <div id="boardCol" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <div class="frame" id="frame">
+      <div class="board" id="board">
+        <div class="grid"></div>
+        <div class="exit-glow"></div>
+      </div>
+      <div class="gate" id="gate">
+        <div class="side l"></div>
+        <div class="mouth"><span class="gzh" id="gateZh">出 口</span><span class="gen" id="gateEn">EXIT</span></div>
+        <div class="side r"></div>
+      </div>
+    </div>
+
+    <div class="progress">
+      <div class="plab"><span data-i18n="progress">ESCAPE PROGRESS</span><b id="progPct">0%</b></div>
+      <div class="ptrack"><div class="pfill" id="pfill"></div></div>
+    </div>
+
+    <div class="controls" style="width:var(--boardW);min-width:252px">
+      <button id="undoBtn"><svg viewBox="0 0 24 24"><path d="M8.5 5.5 4 10l4.5 4.5"/><path d="M4.5 10H14a5.5 5.5 0 0 1 0 11h-3"/></svg><span data-i18n="undo">Undo</span></button>
+      <button id="resetBtn"><svg viewBox="0 0 24 24"><path d="M4.5 9a8 8 0 1 1-.6 5"/><path d="M4 4.5V9h4.5"/></svg><span data-i18n="reset">Reset</span></button>
+      <button id="hintBtn"><svg viewBox="0 0 24 24"><path d="M9.5 18.5h5M10.5 21h3"/><path d="M12 3.5a6 6 0 0 1 3.6 10.8c-.7.6-1.1 1.2-1.1 2.2h-5c0-1-.4-1.6-1.1-2.2A6 6 0 0 1 12 3.5z"/></svg><span data-i18n="hint">Hint</span></button>
+      <button id="levelsBtn" class="primary"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg><span data-i18n="levels">Levels</span></button>
+    </div>
+
+    <p class="note" id="noteLine"></p>
+  </div>
+</div>
+
+<div class="overlay" id="winOverlay" role="dialog" aria-modal="true">
+  <div class="panel">
+    <div id="newBestBadge" class="badge" style="display:none"></div>
+    <div id="unlockBadge" class="badge" style="display:none"></div>
+    <h2 id="winTitle"></h2>
+    <div class="sub" id="winSub"></div>
+    <div class="stars" id="winStars"></div>
+    <div class="win-stats">
+      <div class="ws"><div class="l" data-i18n="moves">MOVES</div><div class="v" id="winMoves">0</div></div>
+      <div class="ws"><div class="l" data-i18n="par">PAR</div><div class="v" id="winPar">0</div></div>
+      <div class="ws"><div class="l" data-i18n="time">TIME</div><div class="v" id="winTime">0:00</div></div>
+    </div>
+    <div class="row">
+      <button id="winAgainBtn"></button>
+      <button id="winLevelsBtn"></button>
+      <button id="winNextBtn" class="primary"></button>
+    </div>
+  </div>
+</div>
+
+
+
+<div class="overlay" id="mapOverlay" role="dialog" aria-modal="true">
+  <div class="panel map-panel">
+    <h2 id="mapTitle">选择关卡</h2>
+    <div class="sub" id="mapSub">SELECT LEVEL</div>
+    <div class="map-total" id="mapTotal"></div>
+    <div class="ptrack"><div class="pfill" id="mapFill"></div></div>
+    <div id="mapBody"></div>
+    <div class="row"><button id="mapCloseBtn" class="primary"></button></div>
+  </div>
+</div>
+
+<div class="overlay" id="helpOverlay" role="dialog" aria-modal="true">
+  <div class="panel">
+    <h2 id="helpTitle">玩法</h2>
+    <div class="sub">HOW TO PLAY</div>
+    <div class="help-body" id="helpBody"></div>
+    <div class="row"><button id="helpCloseBtn" class="primary"></button></div>
+  </div>
+</div>
+
+<canvas id="fx"></canvas>
+
+<script>
+"use strict";
+/* ============================================================
+   Huarong Town — the classic sliding-block escape puzzle.
+   30 levels in 6 chapters, wooden board and jade pieces,
+   No time limit — an elapsed timer runs, difficulty is par.
+   Generation: exact BFS distance-to-goal over all 25,955 states.
+   Each level is fixed from the layer whose optimal solution
+   length equals its par, so every level is guaranteed solvable
+   and "par" is the true minimum. Hints follow dist-1.
+   ============================================================ */
+var W=4,H=5;
+var SIZES=[[2,2],[2,1],[1,2],[1,2],[1,2],[1,2],[1,1],[1,1],[1,1],[1,1]];
+var CLASSIC=[1,9,0,3,8,11,13,14,16,19]; /* finale layout */
+var POW20=[];for(var pi=0,pv=1;pi<10;pi++){POW20.push(pv);pv*=20;}
+
+function canonState(s){
+  var g=s.slice(2,6).sort(function(a,b){return a-b;});
+  var so=s.slice(6,10).sort(function(a,b){return a-b;});
+  return [s[0],s[1]].concat(g,so);
+}
+function keyOf(s){var k=0;for(var i=0;i<10;i++)k+=s[i]*POW20[i];return k;}
+function occGrid(s){
+  var g=new Int8Array(20);for(var i=0;i<20;i++)g[i]=-1;
+  for(var p=0;p<10;p++){
+    var x=s[p]%W,y=(s[p]/W)|0,w=SIZES[p][0],h=SIZES[p][1];
+    for(var dy=0;dy<h;dy++)for(var dx=0;dx<w;dx++)g[x+dx+(y+dy)*W]=p;
+  }
+  return g;
+}
+var DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+function legalMoves(s){
+  var g=occGrid(s),res=[];
+  for(var i=0;i<10;i++){
+    var x=s[i]%W,y=(s[i]/W)|0,w=SIZES[i][0],h=SIZES[i][1];
+    for(var d=0;d<4;d++){
+      var dx=DIRS[d][0],dy=DIRS[d][1],nx=x+dx,ny=y+dy;
+      if(nx<0||ny<0||nx+w>W||ny+h>H)continue;
+      var ok=true;
+      for(var cy=0;cy<h&&ok;cy++)for(var cx=0;cx<w;cx++){
+        var c=nx+cx+(ny+cy)*W;
+        if(g[c]!==-1&&g[c]!==i){ok=false;break;}
+      }
+      if(ok)res.push({i:i,dx:dx,dy:dy,to:nx+ny*W});
+    }
+  }
+  return res;
+}
+function isGoal(s){return s[0]===13;} /* hero top-left at (1,3) */
+
+var DIST=new Map(),LAYERS=[];
+(function buildMap(){
+  var all=new Map(),frontier=[canonState(CLASSIC)];
+  all.set(keyOf(frontier[0]),frontier[0]);
+  while(frontier.length){
+    var next=[];
+    for(var a=0;a<frontier.length;a++){
+      var s=frontier[a],ms=legalMoves(s);
+      for(var b=0;b<ms.length;b++){
+        var ns=s.slice();ns[ms[b].i]=ms[b].to;
+        var cs=canonState(ns),k=keyOf(cs);
+        if(!all.has(k)){all.set(k,cs);next.push(cs);}
+      }
+    }
+    frontier=next;
+  }
+  var fr=[];
+  all.forEach(function(s){
+    if(isGoal(s)){DIST.set(keyOf(s),0);fr.push(s);}
+  });
+  var d=0;
+  while(fr.length){
+    LAYERS.push(fr);
+    var nx=[];
+    for(var a2=0;a2<fr.length;a2++){
+      var s2=fr[a2],ms2=legalMoves(s2);
+      for(var b2=0;b2<ms2.length;b2++){
+        var ns2=s2.slice();ns2[ms2[b2].i]=ms2[b2].to;
+        var cs2=canonState(ns2),k2=keyOf(cs2);
+        if(!DIST.has(k2)){DIST.set(k2,d+1);nx.push(cs2);}
+      }
+    }
+    fr=nx;d++;
+  }
+})();
+function distOf(s){return DIST.get(keyOf(canonState(s)));}
+
+/* ---------------- levels & chapters ---------------- */
+var LEVEL_PARS=[7,10,13,16,19,23,27,31,35,39,43,47,51,55,59,63,67,71,75,79,83,87,90,93,96,99,102,105,108,116];
+var LEVEL_COUNT=LEVEL_PARS.length;
+/* 6 chapters x 5 levels; same board, rising difficulty + time pressure */
+var CHAPTERS=[
+  {zh:"初出茅庐",en:"FIRST STEPS",     from:1, to:5,  dot:"#3fae8a"},
+  {zh:"兵临城下",en:"UNDER SIEGE",     from:6, to:10, dot:"#2f8f9e"},
+  {zh:"过关斩将",en:"BREAKING THROUGH",from:11,to:15, dot:"#c99b3f"},
+  {zh:"运筹帷幄",en:"MASTER STRATEGY", from:16,to:20, dot:"#4a9e5c"},
+  {zh:"绝境求生",en:"DESPERATE ESCAPE",from:21,to:25, dot:"#b85c2e"},
+  {zh:"横刀立马",en:"THE LAST STAND",  from:26,to:30, dot:"#b02a20"}
+];
+function mulberry(seed){
+  return function(){
+    seed|=0;seed=seed+0x6D2B79F5|0;
+    var x=Math.imul(seed^seed>>>15,1|seed);
+    x=x+Math.imul(x^x>>>7,61|x)^x;
+    return((x^x>>>14)>>>0)/4294967296;
+  };
+}
+var LEVEL_STATES=[],LEVEL_GENS=[];
+(function buildLevels(){
+  var used={};
+  for(var n=1;n<=LEVEL_COUNT;n++){
+    if(n===LEVEL_COUNT){LEVEL_STATES.push(CLASSIC.slice());}
+    else{
+      var layer=LAYERS[LEVEL_PARS[n-1]],rand=mulberry(n*7919+13),pick=null;
+      for(var tries=0;tries<60;tries++){
+        pick=layer[(rand()*layer.length)|0];
+        if(!used[keyOf(pick)])break;
+      }
+      used[keyOf(pick)]=true;
+      LEVEL_STATES.push(pick.slice());
+    }
+    var r2=mulberry(n*104729+7),g=[0,1,2,3];
+    for(var i=g.length-1;i>0;i--){var j=(r2()*(i+1))|0;var tmp=g[i];g[i]=g[j];g[j]=tmp;}
+    LEVEL_GENS.push(g);
+  }
+})();
+function chapterOf(n){
+  for(var i=0;i<CHAPTERS.length;i++)if(n>=CHAPTERS[i].from&&n<=CHAPTERS[i].to)return CHAPTERS[i];
+  return CHAPTERS[0];
+}
+function star3Target(p){return Math.ceil(p*1.2);}
+function star2Target(p){return Math.ceil(p*1.8);}
+
+/* ---------------- theme data ----------------
+   hero = Cao Cao 2x2, comp = Guan Yu 2x1, gens = four 1x2
+   generals, mini = soldiers. tiles = [hero, comp, gen.., mini..] */
+var THEME={
+  zh:"华容道",en:"HUARONG TOWN",gateZh:"出 口",gateEn:"EXIT",
+  hero:{zh:"曹操",en:"CAO CAO",seal:"曹"},
+  comp:{zh:"关羽",en:"GUAN YU",seal:"关"},
+  gens:[
+    {zh:"张飞",en:"ZHANG FEI",tile:["#4a9e5c","#1e5c34"]},
+    {zh:"赵云",en:"ZHAO YUN", tile:["#2f9e8f","#125c50"]},
+    {zh:"马超",en:"MA CHAO",  tile:["#35a37e","#14604a"]},
+    {zh:"黄忠",en:"HUANG ZHONG",tile:["#2e7ea6","#144a66"]}
+  ],
+  mini:{zh:"兵",en:"SOLDIER"},
+  tiles:[["#c03428","#701410"],["#1f8a7a","#0c4a42"],
+         ["#4a9e5c","#1e5c34"],["#2f9e8f","#125c50"],["#35a37e","#14604a"],["#2e7ea6","#144a66"],
+         ["#d8a860","#96652f"],["#d8a860","#96652f"],["#d8a860","#96652f"],["#d8a860","#96652f"]],
+  dot:"#d8b45a",confetti:["#f2d68c","#c03428","#3fae8a","#fff3d6","#d8b45a"],
+  root:293.66,wave:"triangle",tempo:560,knock:0.85
+};
+function themeOf(n){return THEME;}
+
+/* ---------------- crown for Cao Cao ---------------- */
+function crownSVG(){
+  return '<svg viewBox="0 0 100 62" aria-hidden="true">'+
+    '<path d="M8 52 L14 18 L34 36 L50 10 L66 36 L86 18 L92 52 Z" fill="#e6c87a" stroke="#96652f" stroke-width="3" stroke-linejoin="round"/>'+
+    '<rect x="8" y="50" width="84" height="8" rx="3" fill="#c99b3f" stroke="#96652f" stroke-width="2.4"/>'+
+    '<circle cx="14" cy="14" r="6" fill="#f2d68c" stroke="#96652f" stroke-width="2.4"/>'+
+    '<circle cx="50" cy="7" r="6.5" fill="#f2d68c" stroke="#96652f" stroke-width="2.4"/>'+
+    '<circle cx="86" cy="14" r="6" fill="#f2d68c" stroke="#96652f" stroke-width="2.4"/>'+
+    '<circle cx="50" cy="40" r="5" fill="#c03428"/><circle cx="30" cy="44" r="3.6" fill="#1f8a7a"/><circle cx="70" cy="44" r="3.6" fill="#1f8a7a"/>'+
+    "</svg>";
+}
+
+/* ---------------- text ---------------- */
+var I18N={
+  en:{
+    moves:"MOVES",par:"PAR",time:"TIME",best:"BEST",progress:"ESCAPE PROGRESS",
+    undo:"Undo",reset:"Reset",hint:"Hint",levels:"Levels",level:"LEVEL",
+    note:function(n,ch,s3){
+      if(n===LEVEL_COUNT)return "Final level — the classic layout. Guide <b>Cao Cao</b> out in <b>≤"+s3+" moves</b> for 3 stars. Every level is <b>guaranteed solvable</b>.";
+      return "Level <b>"+n+"</b> — guide <b>Cao Cao</b> to the exit. Finish in <b>≤"+s3+" moves</b> for 3 stars. Every level is <b>guaranteed solvable</b>.";
+    },
+    winTitle:function(th){return "曹操成功出逃！";},
+    winSub:function(th){return "CAO CAO ESCAPED!";},
+    newBest:"NEW BEST",replay:"Replay",nextLevel:"Next Level",close:"Got It",
+    unlocked:function(n,ch){return "LEVEL "+n+" · "+ch.en+" UNLOCKED";},
+    allClear:"ALL 30 LEVELS CLEARED",
+    mapTitle:"Select Level",mapSub:"选 择 关 卡",
+    mapTotal:function(s,total){return "★ "+s+" <small>/ "+total+" stars</small>";},
+    parSmall:function(p){return "par "+p;},
+    helpTitle:"玩法",
+    help:function(th){
+      return "<b>Goal:</b> slide the blocks so <b>Cao Cao （曹操）</b> reaches the glowing <b>EXIT</b> at the bottom centre.<br>"+
+      "<div class='legend'><div class='lg' style='background:linear-gradient(160deg,"+th.tiles[0][0]+","+th.tiles[0][1]+")'><b>曹操 CAO CAO</b><br>2×2 — escort out</div>"+
+      "<div class='lg' style='background:linear-gradient(160deg,"+th.tiles[1][0]+","+th.tiles[1][1]+")'><b>五虎将 Generals</b><br>Guan Yu &amp; pals</div>"+
+      "<div class='lg' style='background:linear-gradient(160deg,"+th.tiles[6][0]+","+th.tiles[6][1]+")'><b>兵 Soldiers</b><br>little blockers</div></div>"+
+      "<b>Controls:</b> drag a block, or tap it — if it can move two ways, tap an arrow. Arrow keys move a selected block.<br>"+
+      "<b>30 levels:</b> par (the exact minimum moves) rises from 7 to 116, ending with the classic layout. Clear a level to <b>unlock the next</b> and earn up to <b>3 stars</b>. Every layout is <b>guaranteed solvable</b> — stuck? <b>Hint</b> shows the next optimal move.";
+    }
+  },
+  zh:{
+    moves:"步数",par:"最少",time:"时间",best:"最佳",progress:"出逃进度",
+    undo:"撤销",reset:"重置",hint:"提示",levels:"关卡",level:"关卡",
+    note:function(n,ch,s3){
+      if(n===LEVEL_COUNT)return "最后一关 · 经典布局——<b>"+s3+" 步内</b>送<b>曹操</b>出逃得三星。每关都<b>保证有解</b>。";
+      return "第 <b>"+n+"</b> 关 · "+ch.zh+"——把<b>曹操</b>送到出口，<b>"+s3+" 步内</b>通关得三星。每关都<b>保证有解</b>。";
+    },
+    winTitle:function(th){return "曹操成功出逃！";},
+    winSub:function(th){return "CAO CAO ESCAPED!";},
+    newBest:"新纪录",replay:"重玩本关",nextLevel:"下一关",close:"知道了",
+    unlocked:function(n,ch){return "第 "+n+" 关 · "+ch.zh+" 已解锁";},
+    allClear:"三十关全部通关",
+    mapTitle:"选择关卡",mapSub:"SELECT LEVEL",
+    mapTotal:function(s,total){return "★ "+s+" <small>/ "+total+" 颗星</small>";},
+    parSmall:function(p){return "最少 "+p+" 步";},
+    helpTitle:"玩法",
+    help:function(th){
+      return "<b>目标：</b>滑动方块，让大块的<b>曹操</b>到达底部中央发光的<b>出口</b>。<br>"+
+      "<div class='legend'><div class='lg' style='background:linear-gradient(160deg,"+th.tiles[0][0]+","+th.tiles[0][1]+")'><b>曹操</b><br>2×2，送他出去</div>"+
+      "<div class='lg' style='background:linear-gradient(160deg,"+th.tiles[1][0]+","+th.tiles[1][1]+")'><b>五虎将</b><br>关羽、张飞等</div>"+
+      "<div class='lg' style='background:linear-gradient(160deg,"+th.tiles[6][0]+","+th.tiles[6][1]+")'><b>兵</b><br>小卒挡路</div></div>"+
+      "<b>操作：</b>拖动方块，或点一下方块——能走两个方向时点箭头。选中后也可用方向键。<br>"+
+      "<b>30 关：</b>“最少步数”从 7 步升到 116 步，最后一关是经典布局。通关<b>解锁下一关</b>，每关最多<b>三星</b>。每一关都<b>保证有解</b>，卡住了点<b>提示</b>看下一步最优走法。";
+    }
+  }
+};
+var lang="en";
+function t(){return I18N[lang];}
+
+/* ---------------- game state ---------------- */
+var board=document.getElementById("board");
+var state=CLASSIC.slice(),initial=CLASSIC.slice();
+var genAssign=[0,1,2,3]; /* slot 2..5 -> generals index */
+var level=1,par=LEVEL_PARS[0],moves=0,hintsUsed=0;
+var moveHistory=[],won=false,selected=-1;
+var elapsed=0,timerId=null,started=false;
+var pieceEls=[],shownTheme=null;
+
+var SAVE_KEY="huarong-town-progress-v1"; /* keep existing progress */
+var progress={unlocked:1,current:1,stars:{},best:{}};
+(function loadProgress(){
+  try{
+    var raw=window.localStorage.getItem(SAVE_KEY);
+    if(!raw)return;
+    var p=JSON.parse(raw);
+    if(p&&typeof p==="object"){
+      progress.unlocked=Math.max(1,Math.min(LEVEL_COUNT,p.unlocked|0||1));
+      progress.current=Math.max(1,Math.min(progress.unlocked,p.current|0||1));
+      if(p.stars&&typeof p.stars==="object")progress.stars=p.stars;
+      if(p.best&&typeof p.best==="object")progress.best=p.best;
+    }
+  }catch(err){}
+})();
+function saveProgress(){
+  try{window.localStorage.setItem(SAVE_KEY,JSON.stringify(progress));}catch(err){}
+}
+function totalStars(){
+  var s=0;
+  for(var n=1;n<=LEVEL_COUNT;n++)s+=progress.stars[n]|0;
+  return s;
+}
+
+/* ---------------- background decor: faint rings, gold dust ---------------- */
+function decorSVG(){
+  var rand=mulberry(20261220),shapes="",i;
+  for(i=0;i<14;i++){
+    var x=(rand()*1000).toFixed(0),y=(rand()*1000).toFixed(0),r=(26+rand()*90).toFixed(0);
+    shapes+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#d8b45a" stroke-width="1.6" opacity="'+(0.05+rand()*0.07).toFixed(2)+'"/>';
+  }
+  for(i=0;i<46;i++){
+    shapes+='<circle cx="'+(rand()*1000).toFixed(0)+'" cy="'+(rand()*1000).toFixed(0)+'" r="'+(1+rand()*2.2).toFixed(1)+'" fill="#f2d68c" opacity="'+(0.10+rand()*0.22).toFixed(2)+'"/>';
+  }
+  return '<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">'+shapes+"</svg>";
+}
+
+/* ---------------- pieces DOM ---------------- */
+function buildPieces(){
+  for(var i=0;i<10;i++){
+    var el=document.createElement("div");
+    var cls=i===0?"hero":i===1?"comp":i<6?"gen":"mini";
+    el.className="piece "+cls;
+    el.dataset.idx=i;
+    el.tabIndex=0;
+    el.setAttribute("role","button");
+    el.style.width=(SIZES[i][0]*25)+"%";
+    el.style.height=(SIZES[i][1]*20)+"%";
+    el.style.zIndex=i===0?30:i===1?20:10;
+    el.innerHTML='<div class="tile"><span class="pattern"></span><div class="face"></div><span class="seal"></span>'+
+      (i===1?'<div class="names"><div class="pname"></div><div class="pen"></div></div>'
+            :'<div class="pname"></div><div class="pen"></div>')+
+      "</div>";
+    board.appendChild(el);
+    pieceEls.push(el);
+  }
+}
+function pieceInfo(i,th){
+  if(i===0)return th.hero;
+  if(i===1)return th.comp;
+  if(i<6)return th.gens[genAssign[i-2]];
+  return th.mini;
+}
+function renderPieceFaces(){
+  var th=themeOf(level);
+  var rivets="radial-gradient(circle at 13px 13px, #ffe9b0 0 2.6px, #96652f 3.4px, transparent 4.4px),"+
+    "radial-gradient(circle at calc(100% - 13px) 13px, #ffe9b0 0 2.6px, #96652f 3.4px, transparent 4.4px),"+
+    "radial-gradient(circle at 13px calc(100% - 13px), #ffe9b0 0 2.6px, #96652f 3.4px, transparent 4.4px),"+
+    "radial-gradient(circle at calc(100% - 13px) calc(100% - 13px), #ffe9b0 0 2.6px, #96652f 3.4px, transparent 4.4px),";
+  for(var i=0;i<10;i++){
+    var el=pieceEls[i],info=pieceInfo(i,th);
+    el.querySelector(".face").innerHTML=i===0?crownSVG():"";
+    el.querySelector(".seal").textContent=info.seal||"";
+    el.querySelector(".pname").textContent=info.zh;
+    el.querySelector(".pen").textContent=info.en;
+    el.setAttribute("aria-label",info.en+" "+info.zh);
+    var pair=info.tile||th.tiles[i];
+    el.querySelector(".tile").style.background=rivets+
+      "radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.34), transparent 55%),"+
+      "linear-gradient(165deg,"+pair[0]+" 0%,"+pair[1]+" 100%)";
+  }
+}
+function applyTheme(){
+  document.body.dataset.theme="huarong";
+  document.getElementById("plaqueZh").textContent="华容道";
+  document.getElementById("plaqueEn").textContent="HUARONG TOWN";
+  document.getElementById("gateZh").textContent="出 口";
+  document.getElementById("gateEn").textContent="EXIT";
+  if(shownTheme!=="huarong"){
+    shownTheme="huarong";
+    document.getElementById("decor").innerHTML=decorSVG();
+  }
+  renderPieceFaces();
+}
+function pieceTransform(i){
+  var x=state[i]%W,y=(state[i]/W)|0;
+  return "translate3d("+(x*100/SIZES[i][0])+"%,"+(y*100/SIZES[i][1])+"%,0)";
+}
+function renderPieces(){
+  for(var i=0;i<10;i++){
+    var el=pieceEls[i];
+    if(!(drag&&drag.i===i))el.style.transform=pieceTransform(i);
+    el.classList.toggle("selected",i===selected);
+  }
+}
+function setSlideDuration(i,ms){
+  pieceEls[i].style.transitionDuration=ms+"ms";
+}
+
+/* ---------------- movement logic ---------------- */
+function maxSlide(s,i,dx,dy){
+  var g=occGrid(s),x=s[i]%W,y=(s[i]/W)|0,w=SIZES[i][0],h=SIZES[i][1],dist=0;
+  while(true){
+    var nx=x+dx*(dist+1),ny=y+dy*(dist+1);
+    if(nx<0||ny<0||nx+w>W||ny+h>H)break;
+    var ok=true;
+    for(var cy=0;cy<h&&ok;cy++)for(var cx=0;cx<w;cx++){
+      var c=nx+cx+(ny+cy)*W;
+      if(g[c]!==-1&&g[c]!==i){ok=false;break;}
+    }
+    if(!ok)break;
+    dist++;
+  }
+  return dist;
+}
+function pieceDirs(s,i){
+  var res=[];
+  for(var d=0;d<4;d++){
+    var m=maxSlide(s,i,DIRS[d][0],DIRS[d][1]);
+    if(m>0)res.push({dx:DIRS[d][0],dy:DIRS[d][1],max:m});
+  }
+  return res;
+}
+function fmtTime(sec){
+  var m=(sec/60)|0,s=sec%60;
+  return m+":"+(s<10?"0":"")+s;
+}
+function updateStats(){
+  document.getElementById("stMoves").textContent=moves;
+  document.getElementById("stPar").textContent=par;
+  document.getElementById("stTime").textContent=fmtTime(elapsed);
+  document.getElementById("stBest").textContent=progress.best[level]!=null?progress.best[level]:"–";
+  document.getElementById("undoBtn").disabled=moveHistory.length===0||won;
+  var dNow=distOf(state);
+  var pct=par>0?Math.max(0,Math.min(1,1-dNow/par)):0;
+  document.getElementById("pfill").style.width=(pct*100).toFixed(1)+"%";
+  document.getElementById("progPct").textContent=Math.round(pct*100)+"%";
+}
+function startTimer(){
+  if(started)return;started=true;
+  timerId=setInterval(function(){elapsed++;document.getElementById("stTime").textContent=fmtTime(elapsed);},1000);
+}
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+function commitMove(i,dx,dy,cells,slideMs){
+  if(won||cells===0)return;
+  moveHistory.push({state:state.slice(),moves:moves});
+  state[i]+=dx*cells+dy*cells*W;
+  moves+=Math.abs(cells);
+  selected=-1;clearArrows();
+  startTimer();
+  var dur=slideMs||Math.min(340,190+65*(Math.abs(cells)-1));
+  setSlideDuration(i,dur);
+  renderPieces();updateStats();
+  setTimeout(function(){sfxKnock(i===0);},Math.max(0,dur-35));
+  if(isGoal(state))onWin(dur);
+}
+function onWin(slideMs){
+  won=true;stopTimer();clearArrows();selected=-1;renderPieces();updateStats();
+  document.getElementById("gate").classList.add("open");
+  var hero=pieceEls[0],th=themeOf(level);
+  var wait=(slideMs||220)+90;
+  setTimeout(function(){
+    hero.style.transitionDuration="";
+    hero.classList.add("escaping");
+    hero.style.transform="translate3d(50%,258%,0)";
+    sfxWin();confetti();
+  },wait);
+  var stars=moves<=star3Target(par)?3:moves<=star2Target(par)?2:1;
+  var isBest=progress.best[level]==null||moves<progress.best[level];
+  if(isBest)progress.best[level]=moves;
+  if(stars>(progress.stars[level]|0))progress.stars[level]=stars;
+  var newlyUnlocked=level===progress.unlocked&&level<LEVEL_COUNT;
+  if(level<LEVEL_COUNT)progress.unlocked=Math.max(progress.unlocked,level+1);
+  saveProgress();
+  updateStats();renderLevelBar();
+  setTimeout(function(){
+    var sh="";
+    for(var i=0;i<3;i++)sh+='<span class="'+(i<stars?"lit":"")+'">★</span>';
+    document.getElementById("winStars").innerHTML=sh;
+    document.getElementById("winMoves").textContent=moves;
+    document.getElementById("winPar").textContent=par;
+    document.getElementById("winTime").textContent=fmtTime(elapsed);
+    document.getElementById("winTitle").textContent=t().winTitle(th);
+    document.getElementById("winSub").textContent=t().winSub(th);
+    var badge=document.getElementById("newBestBadge");
+    badge.style.display=isBest?"inline-block":"none";
+    badge.textContent=t().newBest;
+    var ub=document.getElementById("unlockBadge");
+    if(level===LEVEL_COUNT){ub.style.display="inline-block";ub.textContent=t().allClear;}
+    else if(newlyUnlocked){ub.style.display="inline-block";ub.textContent=t().unlocked(level+1,chapterOf(level+1));}
+    else ub.style.display="none";
+    document.getElementById("winAgainBtn").textContent=t().replay;
+    document.getElementById("winLevelsBtn").textContent=t().levels;
+    document.getElementById("winLevelsBtn").style.display=level===LEVEL_COUNT?"none":"";
+    document.getElementById("winNextBtn").textContent=level===LEVEL_COUNT?t().levels:t().nextLevel;
+    document.getElementById("winOverlay").classList.add("show");
+  },wait+980);
+}
+function dealIn(){
+  board.classList.add("no-anim");
+  renderPieces();
+  void board.offsetWidth;
+  board.classList.remove("no-anim");
+  var frame=document.getElementById("frame");
+  frame.classList.remove("deal");void frame.offsetWidth;frame.classList.add("deal");
+}
+function loadLevel(n){
+  level=Math.max(1,Math.min(LEVEL_COUNT,n));
+  progress.current=level;saveProgress();
+  state=LEVEL_STATES[level-1].slice();
+  initial=state.slice();
+  genAssign=LEVEL_GENS[level-1].slice();
+  par=LEVEL_PARS[level-1];
+  moves=0;hintsUsed=0;moveHistory=[];won=false;selected=-1;
+  elapsed=0;started=false;stopTimer();
+  clearArrows();
+  document.getElementById("gate").classList.remove("open");
+  document.getElementById("winOverlay").classList.remove("show");
+  document.getElementById("mapOverlay").classList.remove("show");
+  var hero=pieceEls[0];
+  hero.classList.remove("escaping");
+  hero.style.transitionDuration="";
+  hero.style.opacity="";
+  applyTheme();
+  dealIn();updateStats();renderLevelBar();renderNote();
+}
+function resetGame(){
+  state=initial.slice();
+  moves=0;hintsUsed=0;moveHistory=[];won=false;selected=-1;
+  elapsed=0;started=false;stopTimer();
+  clearArrows();
+  document.getElementById("gate").classList.remove("open");
+  document.getElementById("winOverlay").classList.remove("show");
+  pieceEls[0].classList.remove("escaping");
+  pieceEls[0].style.transitionDuration="";
+  dealIn();updateStats();
+}
+function renderNote(){
+  document.getElementById("noteLine").innerHTML=t().note(level,chapterOf(level),star3Target(par));
+}
+function renderLevelBar(){
+  document.getElementById("lvlNum").textContent=level;
+  var ch=chapterOf(level);
+  document.getElementById("lvlChapter").textContent=ch.zh+" · "+ch.en;
+  document.getElementById("lvlStars").innerHTML="★ "+totalStars()+"<small>/"+(LEVEL_COUNT*3)+"</small>";
+  document.getElementById("prevLvlBtn").disabled=level<=1;
+  document.getElementById("nextLvlBtn").disabled=level>=progress.unlocked;
+}
+
+/* ---------------- arrows / selection / hint ---------------- */
+var arrowEls=[];
+function clearArrows(){
+  arrowEls.forEach(function(a){a.remove();});
+  arrowEls=[];
+}
+function arrowSVG(dx,dy){
+  var rot=dx===1?0:dx===-1?180:dy===1?90:-90;
+  return '<svg viewBox="0 0 24 24" style="transform:rotate('+rot+'deg)"><path d="M5 12h13M13 5.5 19.5 12 13 18.5"/></svg>';
+}
+function showArrows(i,dirs,cls){
+  clearArrows();
+  var x=state[i]%W,y=(state[i]/W)|0,w=SIZES[i][0],h=SIZES[i][1];
+  dirs.forEach(function(d){
+    var btn=document.createElement("button");
+    btn.className="dir-arrow "+(cls||"");
+    btn.innerHTML=arrowSVG(d.dx,d.dy);
+    btn.setAttribute("aria-label","Move "+(d.dx===1?"right":d.dx===-1?"left":d.dy===1?"down":"up"));
+    var cx=(x+w/2+d.dx*(w/2+0.42))*25;
+    var cy=(y+h/2+d.dy*(h/2+0.42))*20;
+    cx=Math.max(6,Math.min(94,cx));cy=Math.max(5,Math.min(95,cy));
+    btn.style.left=cx+"%";btn.style.top=cy+"%";
+    if(!cls){
+      btn.addEventListener("pointerdown",function(e){e.stopPropagation();});
+      btn.addEventListener("click",function(e){
+        e.stopPropagation();
+        commitMove(i,d.dx,d.dy,1);
+      });
+    }
+    board.appendChild(btn);
+    arrowEls.push(btn);
+  });
+}
+function tapPiece(i){
+  if(won)return;
+  var dirs=pieceDirs(state,i);
+  if(dirs.length===0){
+    var el=pieceEls[i];
+    el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");
+    sfxDull();
+    return;
+  }
+  if(dirs.length===1){
+    commitMove(i,dirs[0].dx,dirs[0].dy,1);
+    return;
+  }
+  selected=i;renderPieces();
+  showArrows(i,dirs);
+  sfxTick();
+}
+function showHint(){
+  if(won)return;
+  ensureAudio();
+  var cur=distOf(state);
+  if(cur===0)return;
+  var ms=legalMoves(state),bestMove=null,bestD=1e9;
+  for(var k=0;k<ms.length;k++){
+    var ns=state.slice();ns[ms[k].i]=ms[k].to;
+    var nd=distOf(ns);
+    if(nd<bestD){bestD=nd;bestMove=ms[k];}
+  }
+  if(!bestMove)return;
+  hintsUsed++;
+  selected=bestMove.i;renderPieces();
+  var el=pieceEls[bestMove.i];
+  el.classList.remove("hinted");void el.offsetWidth;el.classList.add("hinted");
+  showArrows(bestMove.i,[{dx:bestMove.dx,dy:bestMove.dy}],"hint-arrow");
+  sfxHint();
+  setTimeout(function(){
+    el.classList.remove("hinted");
+    if(selected===bestMove.i){selected=-1;renderPieces();}
+    clearArrows();
+  },1900);
+}
+
+/* ---------------- pointer drag / tap ----------------
+   The piece follows the finger 1:1 from wherever it visually is
+   (even mid-slide), with a soft rubber-band past its travel limit.
+   On release the transition simply retargets from the finger
+   position to the snapped cell — no jump back, no overshoot. */
+var drag=null;
+function visualPx(el,i){
+  var cell=board.clientWidth/4;
+  var tr=window.getComputedStyle(el).transform;
+  if(tr&&tr!=="none"){
+    var m=tr.match(/matrix\(([^)]+)\)/);
+    if(m){
+      var parts=m[1].split(",");
+      return{x:parseFloat(parts[4])||0,y:parseFloat(parts[5])||0};
+    }
+  }
+  return{x:(state[i]%W)*cell,y:((state[i]/W)|0)*cell};
+}
+board.addEventListener("pointerdown",function(e){
+  ensureAudio();
+  if(won||drag)return;
+  var pieceEl=e.target.closest?e.target.closest(".piece"):null;
+  if(!pieceEl){selected=-1;clearArrows();renderPieces();return;}
+  var i=+pieceEl.dataset.idx;
+  var cell=board.clientWidth/4;
+  var lim={};
+  DIRS.forEach(function(d){lim[d[0]+","+d[1]]=maxSlide(state,i,d[0],d[1]);});
+  var vis=visualPx(pieceEl,i);
+  drag={i:i,x0:e.clientX,y0:e.clientY,anchorX:e.clientX,anchorY:e.clientY,
+        cell:cell,axis:null,off:0,visOff:0,lim:lim,moved:false,id:e.pointerId,
+        baseX:vis.x,baseY:vis.y};
+  try{board.setPointerCapture(e.pointerId);}catch(err){}
+  e.preventDefault();
+});
+function dragLimits(d){
+  return{
+    pos:(d.axis==="x"?d.lim["1,0"]:d.lim["0,1"])*d.cell,
+    neg:(d.axis==="x"?d.lim["-1,0"]:d.lim["0,-1"])*d.cell
+  };
+}
+board.addEventListener("pointermove",function(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  var d=drag;
+  var dx=e.clientX-d.x0,dy=e.clientY-d.y0;
+  if(!d.axis){
+    if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+    d.axis=Math.abs(dx)>=Math.abs(dy)?"x":"y";
+    d.anchorX=e.clientX;d.anchorY=e.clientY;
+    var el0=pieceEls[d.i];
+    el0.classList.add("dragging");
+    el0.style.transform="translate3d("+d.baseX+"px,"+d.baseY+"px,0)";
+    clearArrows();
+    return;
+  }
+  var along=d.axis==="x"?e.clientX-d.anchorX:e.clientY-d.anchorY;
+  var perp=d.axis==="x"?e.clientY-d.anchorY:e.clientX-d.anchorX;
+  if(Math.abs(d.off)<d.cell*0.45&&Math.abs(perp)>26&&Math.abs(perp)>Math.abs(along)+16){
+    var other=d.axis==="x"?"y":"x";
+    var room=other==="x"?(d.lim["1,0"]+d.lim["-1,0"]):(d.lim["0,1"]+d.lim["0,-1"]);
+    if(room>0){
+      d.axis=other;d.anchorX=e.clientX;d.anchorY=e.clientY;d.off=0;d.visOff=0;
+      pieceEls[d.i].style.transform="translate3d("+d.baseX+"px,"+d.baseY+"px,0)";
+      return;
+    }
+  }
+  var lim=dragLimits(d);
+  d.off=Math.max(-lim.neg,Math.min(lim.pos,along));
+  var excess=along-d.off;
+  d.visOff=d.off+(excess===0?0:Math.sign(excess)*Math.min(15,Math.abs(excess)*0.22));
+  d.moved=Math.abs(d.off)>4;
+  var px=d.baseX+(d.axis==="x"?d.visOff:0);
+  var py=d.baseY+(d.axis==="y"?d.visOff:0);
+  pieceEls[d.i].style.transform="translate3d("+px+"px,"+py+"px,0)";
+});
+function endDrag(e,cancelled){
+  if(!drag||e.pointerId!==drag.id)return;
+  var d=drag;drag=null;
+  var el=pieceEls[d.i];
+  el.classList.remove("dragging");
+  if(!d.axis){
+    setSlideDuration(d.i,170);
+    renderPieces();
+    if(!cancelled)tapPiece(d.i);
+    return;
+  }
+  var cells=cancelled?0:Math.round(d.off/d.cell);
+  var targetOff=cells*d.cell;
+  var glide=Math.abs(targetOff-d.visOff);
+  var dur=Math.round(Math.max(130,Math.min(330,115+glide*0.6)));
+  if(cells===0){
+    setSlideDuration(d.i,dur);
+    renderPieces();
+    if(Math.abs(d.visOff)>d.cell*0.3)setTimeout(function(){sfxKnock(d.i===0);},Math.max(0,dur-35));
+    return;
+  }
+  if(d.axis==="x")commitMove(d.i,cells>0?1:-1,0,Math.abs(cells),dur);
+  else commitMove(d.i,0,cells>0?1:-1,Math.abs(cells),dur);
+}
+board.addEventListener("pointerup",function(e){endDrag(e,false);});
+board.addEventListener("pointercancel",function(e){endDrag(e,true);});
+board.addEventListener("contextmenu",function(e){e.preventDefault();});
+
+document.addEventListener("keydown",function(e){
+  if(document.getElementById("helpOverlay").classList.contains("show")){
+    if(e.key==="Escape")document.getElementById("helpOverlay").classList.remove("show");
+    return;
+  }
+  if(document.getElementById("mapOverlay").classList.contains("show")){
+    if(e.key==="Escape")document.getElementById("mapOverlay").classList.remove("show");
+    return;
+  }
+  var k=e.key.toLowerCase();
+  if(k==="u"){doUndo();return;}
+  if(k==="h"){showHint();return;}
+  if(k==="l"){openMap();return;}
+  if(k==="n"){if(level<progress.unlocked)loadLevel(level+1);return;}
+  if(k==="r"){resetGame();return;}
+  if(selected<0||won)return;
+  var map={arrowright:[1,0],arrowleft:[-1,0],arrowdown:[0,1],arrowup:[0,-1]};
+  var d=map[k];
+  if(d){
+    e.preventDefault();
+    if(maxSlide(state,selected,d[0],d[1])>0)commitMove(selected,d[0],d[1],1);
+    else sfxDull();
+  }
+});
+board.addEventListener("focusin",function(e){
+  var pieceEl=e.target.closest?e.target.closest(".piece"):null;
+  if(pieceEl&&!won){selected=+pieceEl.dataset.idx;renderPieces();}
+});
+
+/* ---------------- controls ---------------- */
+function doUndo(){
+  if(won||moveHistory.length===0)return;
+  var prev=moveHistory.pop();
+  for(var i=0;i<10;i++){
+    if(state[i]!==prev.state[i]){
+      var cells=Math.abs((state[i]%W)-(prev.state[i]%W))+Math.abs(((state[i]/W)|0)-((prev.state[i]/W)|0));
+      setSlideDuration(i,Math.min(320,180+60*(cells-1)));
+    }
+  }
+  state=prev.state;moves=prev.moves;
+  selected=-1;clearArrows();
+  renderPieces();updateStats();
+  setTimeout(function(){sfxKnock(false);},150);
+}
+document.getElementById("undoBtn").addEventListener("click",function(){ensureAudio();doUndo();});
+document.getElementById("resetBtn").addEventListener("click",function(){ensureAudio();resetGame();sfxTick();});
+document.getElementById("hintBtn").addEventListener("click",showHint);
+document.getElementById("levelsBtn").addEventListener("click",function(){ensureAudio();openMap();});
+document.getElementById("levelBtn").addEventListener("click",function(){ensureAudio();openMap();});
+document.getElementById("prevLvlBtn").addEventListener("click",function(){
+  ensureAudio();if(level>1){loadLevel(level-1);sfxShuffle();}
+});
+document.getElementById("nextLvlBtn").addEventListener("click",function(){
+  ensureAudio();if(level<progress.unlocked){loadLevel(level+1);sfxShuffle();}
+});
+document.getElementById("winAgainBtn").addEventListener("click",function(){resetGame();});
+document.getElementById("winLevelsBtn").addEventListener("click",function(){
+  document.getElementById("winOverlay").classList.remove("show");openMap();
+});
+document.getElementById("winNextBtn").addEventListener("click",function(){
+  if(level===LEVEL_COUNT){
+    document.getElementById("winOverlay").classList.remove("show");openMap();
+  }else{loadLevel(level+1);sfxShuffle();}
+});
+document.getElementById("helpBtn").addEventListener("click",function(){
+  document.getElementById("helpTitle").textContent=t().helpTitle;
+  document.getElementById("helpBody").innerHTML=t().help(themeOf(level));
+  document.getElementById("helpCloseBtn").textContent=t().close;
+  document.getElementById("helpOverlay").classList.add("show");
+});
+document.getElementById("helpCloseBtn").addEventListener("click",function(){
+  document.getElementById("helpOverlay").classList.remove("show");
+});
+document.getElementById("helpOverlay").addEventListener("click",function(e){
+  if(e.target===this)this.classList.remove("show");
+});
+
+var LOCK_SVG='<svg viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
+function renderMap(){
+  document.getElementById("mapTitle").textContent=t().mapTitle;
+  document.getElementById("mapSub").textContent=t().mapSub;
+  var total=LEVEL_COUNT*3,got=totalStars();
+  document.getElementById("mapTotal").innerHTML=t().mapTotal(got,total);
+  document.getElementById("mapFill").style.width=(got/total*100).toFixed(1)+"%";
+  document.getElementById("mapCloseBtn").textContent=t().close;
+  var body=document.getElementById("mapBody");
+  body.innerHTML="";
+  CHAPTERS.forEach(function(ch){
+    var th=THEME;
+    var sec=document.createElement("div");
+    sec.className="chapter";
+    var title=document.createElement("div");
+    title.className="ch-title";
+    title.innerHTML='<span class="ch-dot" style="background:'+ch.dot+'"></span>'+
+      '<span class="ch-zh">'+ch.zh+'</span><span class="ch-en">'+ch.en+
+      '</span><span class="ch-range">'+ch.from+"–"+ch.to+"</span>";
+    sec.appendChild(title);
+    var grid=document.createElement("div");
+    grid.className="lvl-grid";
+    for(var n=ch.from;n<=ch.to;n++)(function(n){
+      var locked=n>progress.unlocked;
+      var stars=progress.stars[n]|0;
+      var btn=document.createElement("button");
+      btn.className="lvl-cell"+(locked?" locked":n===level?" on":stars>0?" done":"");
+      btn.style.setProperty("--ch",ch.dot);
+      btn.style.setProperty("--chA",ch.dot);
+      btn.style.setProperty("--chB","#3d240e");
+      btn.disabled=locked;
+      if(locked){
+        btn.innerHTML=LOCK_SVG+'<span class="ln">'+n+"</span>";
+        btn.setAttribute("aria-label","Level "+n+" locked");
+      }else{
+        var sh="";
+        for(var s=0;s<3;s++)sh+='<span class="'+(s<stars?"lit":"")+'">★</span>';
+        btn.innerHTML='<span class="ln">'+n+'</span><span class="ls">'+sh+
+          '</span><span class="lp">'+t().parSmall(LEVEL_PARS[n-1])+"</span>";
+        btn.setAttribute("aria-label","Level "+n+", "+stars+" stars");
+        btn.addEventListener("click",function(){
+          ensureAudio();
+          document.getElementById("mapOverlay").classList.remove("show");
+          if(n!==level||won){loadLevel(n);sfxShuffle();}
+        });
+      }
+      grid.appendChild(btn);
+    })(n);
+    sec.appendChild(grid);
+    body.appendChild(sec);
+  });
+}
+function openMap(){
+  renderMap();
+  document.getElementById("mapOverlay").classList.add("show");
+}
+document.getElementById("mapCloseBtn").addEventListener("click",function(){
+  document.getElementById("mapOverlay").classList.remove("show");
+});
+document.getElementById("mapOverlay").addEventListener("click",function(e){
+  if(e.target===this)this.classList.remove("show");
+});
+function applyLang(){
+  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    el.textContent=t()[el.dataset.i18n];
+  });
+  document.getElementById("langBtn").textContent=lang==="en"?"中文":"EN";
+  renderNote();renderLevelBar();updateStats();
+  if(document.getElementById("mapOverlay").classList.contains("show"))renderMap();
+}
+document.getElementById("langBtn").addEventListener("click",function(){
+  lang=lang==="en"?"zh":"en";
+  applyLang();sfxTick();
+});
+
+/* ---------------- audio: guzheng-ish pluck + wooden knock ---------------- */
+var AC=null,master=null,soundOn=true,bgmTimer=null,bgmStep=0,bgmTempo=0;
+var RATIOS=[1,9/8,5/4,3/2,5/3,2,9/4,5/2,3]; /* major pentatonic-ish */
+var MELODY=[4,5,4,2,3,4,-1,2,1,2,3,-1,4,5,7,5,4,3,2,3,-1,-1,2,1,0,1,2,-1,-1,-1];
+function scaleFreq(idx){
+  return themeOf(level).root*RATIOS[idx];
+}
+function ensureAudio(){
+  if(AC){if(AC.state==="suspended")AC.resume();return;}
+  var Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return;
+  AC=new Ctx();
+  master=AC.createGain();master.gain.value=soundOn?0.9:0;
+  master.connect(AC.destination);
+  startBgm();
+}
+function pluck(freq,when,vol,dur){
+  if(!AC)return;
+  var th=themeOf(level);
+  var t0=when||AC.currentTime;
+  var o1=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+  o1.type=th.wave;o1.frequency.value=freq;
+  o2.type="sine";o2.frequency.value=freq*2.001;
+  f.type="lowpass";f.frequency.setValueAtTime(th.wave==="square"?1800:3600,t0);
+  f.frequency.exponentialRampToValueAtTime(700,t0+(dur||1.4));
+  g.gain.setValueAtTime(0,t0);
+  g.gain.linearRampToValueAtTime((vol||0.16)*(th.wave==="square"?0.55:1),t0+0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+(dur||1.4));
+  var g2=AC.createGain();g2.gain.value=0.3;
+  o1.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(master);
+  o1.start(t0);o2.start(t0);o1.stop(t0+(dur||1.4)+0.05);o2.stop(t0+(dur||1.4)+0.05);
+}
+function startBgm(){
+  if(bgmTimer||!AC)return;
+  var tick=function(){
+    if(soundOn){
+      var idx=MELODY[bgmStep%MELODY.length];
+      if(idx>=0)pluck(scaleFreq(idx),AC.currentTime,0.07,1.9);
+      if(bgmStep%8===0)pluck(scaleFreq(0)/2,AC.currentTime,0.1,2.6);
+      if(bgmStep%16===8)pluck(scaleFreq(3)/2,AC.currentTime,0.07,2.4);
+      bgmStep++;
+    }
+    bgmTimer=setTimeout(tick,themeOf(level).tempo);
+  };
+  tick();
+}
+function knock(deep){
+  if(!AC||!soundOn)return;
+  var k=themeOf(level).knock;
+  var t0=AC.currentTime;
+  var len=AC.sampleRate*0.09,buf=AC.createBuffer(1,len,AC.sampleRate),ch=buf.getChannelData(0);
+  for(var i=0;i<len;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2);
+  var src=AC.createBufferSource();src.buffer=buf;
+  var f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=(deep?520:840)*k;f.Q.value=1.4;
+  var g=AC.createGain();g.gain.setValueAtTime(deep?0.5:0.34,t0);
+  g.gain.exponentialRampToValueAtTime(0.001,t0+0.11);
+  src.connect(f);f.connect(g);g.connect(master);src.start(t0);
+  var o=AC.createOscillator(),og=AC.createGain();
+  o.type="sine";o.frequency.setValueAtTime((deep?118:156)*k,t0);
+  o.frequency.exponentialRampToValueAtTime(64*k,t0+0.1);
+  og.gain.setValueAtTime(deep?0.34:0.2,t0);
+  og.gain.exponentialRampToValueAtTime(0.001,t0+0.12);
+  o.connect(og);og.connect(master);o.start(t0);o.stop(t0+0.14);
+}
+function sfxKnock(deep){knock(deep);}
+function sfxTick(){if(AC&&soundOn)pluck(scaleFreq(7),AC.currentTime,0.05,0.5);}
+function sfxDull(){knock(true);}
+function sfxHint(){if(!AC||!soundOn)return;pluck(scaleFreq(5),AC.currentTime,0.1,1.1);pluck(scaleFreq(7),AC.currentTime+0.13,0.1,1.3);}
+function sfxShuffle(){
+  if(!AC||!soundOn)return;
+  for(var i=0;i<4;i++)pluck(scaleFreq(2+i),AC.currentTime+i*0.07,0.07,1.0);
+}
+function sfxWin(){
+  if(!AC||!soundOn)return;
+  var t0=AC.currentTime,root=themeOf(level).root;
+  [0.5,0.75,1,1.25,1.5].forEach(function(m,i){
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.type="sine";o.frequency.value=root*m*(1+i*0.0015);
+    g.gain.setValueAtTime(0.16/(i+1),t0);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+3.2);
+    o.connect(g);g.connect(master);o.start(t0);o.stop(t0+3.3);
+  });
+  [4,5,7,8].forEach(function(n,i){pluck(scaleFreq(n),t0+0.15+i*0.14,0.13,1.8);});
+}
+var ICON_SOUND_ON='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>';
+var ICON_SOUND_OFF='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>';
+var soundBtn=document.getElementById("soundBtn");
+function renderSoundBtn(){soundBtn.innerHTML=soundOn?ICON_SOUND_ON:ICON_SOUND_OFF;}
+soundBtn.addEventListener("click",function(){
+  soundOn=!soundOn;
+  ensureAudio();
+  if(master)master.gain.value=soundOn?0.9:0;
+  renderSoundBtn();
+  if(soundOn)sfxTick();
+});
+renderSoundBtn();
+
+/* ---------------- win confetti (gold / red / jade) ---------------- */
+function confetti(){
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var cv=document.getElementById("fx"),ctx=cv.getContext("2d");
+  cv.width=window.innerWidth;cv.height=window.innerHeight;
+  var parts=[],colors=themeOf(level).confetti;
+  for(var i=0;i<160;i++){
+    parts.push({
+      x:cv.width/2+(Math.random()-0.5)*cv.width*0.5,
+      y:cv.height*0.62,
+      vx:(Math.random()-0.5)*7,vy:-(4+Math.random()*8),
+      s:2+Math.random()*4.5,r:Math.random()*Math.PI,vr:(Math.random()-0.5)*0.3,
+      c:colors[(Math.random()*colors.length)|0],life:1
+    });
+  }
+  var t0=performance.now();
+  (function frame(now){
+    var dt=Math.min(32,now-t0);t0=now;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    var alive=false;
+    parts.forEach(function(p){
+      if(p.life<=0)return;alive=true;
+      p.vy+=0.16*(dt/16);p.x+=p.vx*(dt/16);p.y+=p.vy*(dt/16);p.r+=p.vr;p.life-=0.006*(dt/16);
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
+      ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;
+      ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.62);
+      ctx.restore();
+    });
+    if(alive)requestAnimationFrame(frame);
+    else ctx.clearRect(0,0,cv.width,cv.height);
+  })(t0);
+}
+
+/* ---------------- init ---------------- */
+buildPieces();
+loadLevel(progress.current);
+applyLang();
+</script>
+</body>
+</html>

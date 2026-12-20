@@ -17,3 +17,4 @@ Play via GitHub Pages. No build step, pure static HTML/JS.
 - `frogtown/` — Frog Town, endless chibi 3D frog crossing (Three.js)
 - `neonbreaker/` — Neon Breaker, premium 3D neon brick breaker (Three.js)
 - `mergetown/` — Merge Town, clean simple number-merge puzzle (HTML/CSS/JS)
+- `huarongtown/` — Huarong Town, premium sliding-block escape puzzle, 30 guaranteed-solvable levels (HTML/CSS/JS)
