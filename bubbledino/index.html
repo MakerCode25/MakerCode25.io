@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>Bubble Dino</title>
 <style>
@@ -82,7 +82,7 @@ button.small{padding:8px 18px;font-size:clamp(13px,2vw,17px);min-height:40px}
 @media (hover:hover) and (pointer:fine){#touch{display:none!important}}
 #rotateHint{position:absolute;bottom:2.5%;left:50%;transform:translateX(-50%);z-index:21;font-weight:800;font-size:14px;background:rgba(16,24,48,.88);padding:6px 16px;border-radius:999px;white-space:nowrap;pointer-events:none}
 </style>
-</head>
+<style id="no-double-tap-zoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}body,button,a,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}canvas{touch-action:none}</style><script id="no-double-tap-zoom-js">document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});document.addEventListener("dblclick",function(e){e.preventDefault()},{passive:false});</script></head>
 <body>
 <div id="stage"><div id="frame">
 <canvas id="game" width="1440" height="810"></canvas>
