@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
 <meta name="color-scheme" content="dark"/>
 <link rel="icon" href="../assets/favicon.svg"/>
 <title>Neon Breaker — Premium 3D</title>
@@ -79,7 +79,7 @@ canvas{display:block}
 }
 @media (prefers-reduced-motion:reduce){#prompt{animation:none}}
 </style>
-</head>
+<style id="no-double-tap-zoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}body,button,a,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}canvas{touch-action:none}</style><script id="no-double-tap-zoom-js">document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});document.addEventListener("dblclick",function(e){e.preventDefault()},{passive:false});</script></head>
 <body>
 <div id="stage"></div>
 <div id="vignette"></div><div id="hurt"></div>
