@@ -1,0 +1,28 @@
+{
+  "id": "./",
+  "name": "Skyforge Run \u2014 Ascension",
+  "short_name": "Skyforge Run",
+  "description": "Original landscape arcade adventure",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "landscape",
+  "background_color": "#0b1729",
+  "theme_color": "#0b1729",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
