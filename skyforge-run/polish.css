@@ -19,8 +19,8 @@
 @container gameViewport (max-height:500px){#overlay:not(:has(#lobby)):not(:has(.upgrade-dialog)){padding:6px;place-items:center}.intro{width:min(555px,96cqw);padding:10px 18px;border-radius:15px}.intro .tag{font-size:9px;margin:0 0 3px}.intro .sub{font-size:16px;margin:0 0 2px}.intro .summary{font-size:clamp(21px,5cqw,32px);margin:4px 0 6px;line-height:1.05}.intro .desc{font-size:11px;margin:4px 0 8px;line-height:1.2}.intro .desc p{margin:4px 0}.intro .pause-build{padding:5px 8px;margin:5px 0}.intro .pause-build>div{margin-top:3px;gap:4px}.intro .pause-build span{padding:2px 4px;font-size:9px}.intro .play{padding:8px;font-size:16px}.intro .keyhint{font-size:9px;line-height:1;margin:9px 0 3px}.intro .secondary-play{font-size:12px;padding:7px;margin-top:6px}.intro .results-grid{gap:5px;margin:5px 0}.intro .results-grid>div{padding:6px 8px}.intro .results-grid b{font-size:20px}.intro .results-grid small{font-size:8px}}
 /* V5: combat states, legible feedback, more deliberate mobile input. */
 html,body,#stage,canvas,.touch,.ctrl{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.overlay,.overlay *{touch-action:pan-y}.overlay button,.rotation-card button{touch-action:manipulation}
-.rotation-gate{position:absolute;inset:0;z-index:20;background:linear-gradient(145deg,#0a172aee,#1a3c50f5);display:grid;place-items:center;padding:20px;text-align:center}.rotation-gate[hidden]{display:none!important}.rotation-card{max-width:370px;width:100%;padding:26px 20px;border:1px solid #a6d6c6;border-radius:22px;background:#132c40;box-shadow:0 16px 40px #0007}.rotate-device{display:grid;place-items:center;width:65px;height:65px;margin:0 auto 16px;font-size:44px;color:#f8d899;border:2px solid #f8d899;border-radius:16px;transform:rotate(-16deg)}.rotation-card h2{font-size:26px;color:#ffe4a1;letter-spacing:1px;margin:0 0 10px}.rotation-card p{font-size:16px;line-height:1.5;color:#d6e8e4;margin-bottom:24px}.rotation-card .play{font-size:14px;padding:14px}.audio-settings{display:flex;gap:6px;margin-top:5px}.audio-settings button{font-size:10px;padding:5px 9px;font-weight:800}
+.overlay,.overlay *{touch-action:pan-y}.overlay button{touch-action:manipulation}
+.audio-settings{display:flex;gap:6px;margin-top:5px}.audio-settings button{font-size:10px;padding:5px 9px;font-weight:800}
 #hud[data-hurt=true] .pilot-hud{border-color:#ff8d89;box-shadow:0 0 16px #f84b4670,inset 0 0 18px #fa4d392f}.health .heart.off{background:linear-gradient(145deg,#492947,#2b3345);border-color:#65414d;transition:background .22s}.health .heart{transition:background .15s,box-shadow .15s}
 #hud[data-heal=true] .pilot-hud{border-color:#86ffd3;box-shadow:0 0 17px #4bff9a60}
 #hud[data-injury=critical] .pilot-hud{border-color:#f0a07c}.hud[data-injury=critical] #hpText{color:#ff996f}.hud[data-injury=critical] .heart:not(.off){background:linear-gradient(#ffc18a,#d94e42)}
@@ -31,31 +31,32 @@ html,body,#stage,canvas,.touch,.ctrl{touch-action:none;overscroll-behavior:none;
 @media (prefers-reduced-motion:reduce){#touchSkill[data-cue=true]{animation:none}.overlay *{scroll-behavior:auto}}
 .pause-audio{justify-content:center;margin-top:12px}.pause-audio .quality-btn{padding:7px 12px;font-size:11px}
 @container gameViewport (max-height:500px){.pause-audio{margin-top:5px}.pause-audio .quality-btn{padding:3px 9px;font-size:9px}}
-/* Immersive layout: never crop controls when Safari's chrome changes the visual viewport. */
+/* Native viewport: keep controls visible as browser chrome changes. */
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#0b1729}
 #stage{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-html:fullscreen,html:-webkit-full-screen{background:#0b1729}
-.fullscreen-control{font-size:21px!important;line-height:1}.fullscreen-lobby{white-space:nowrap}.audio-settings{flex-wrap:wrap}
-.fullscreen-help{position:absolute;inset:0;z-index:25;background:#061626d9;display:grid;place-items:center;padding:14px;overflow:auto}.fullscreen-help[hidden]{display:none!important}
-.fullscreen-help .rotation-card{max-width:470px;padding:18px 22px}.fullscreen-help-icon{font-size:35px;color:#f4d59a;margin-bottom:4px}.fullscreen-help .rotation-card p{font-size:14px;line-height:1.45;margin:8px 0 12px}.fullscreen-help .rotation-card h2{font-size:22px}.fullscreen-help .rotation-card .play{font-size:13px}
+
+.audio-settings{flex-wrap:wrap}
+
+
 #hud{padding-top:max(10px,var(--safe-top));padding-right:max(12px,var(--safe-right));padding-bottom:max(10px,var(--safe-bottom));padding-left:max(12px,var(--safe-left))}
 .touch{padding-left:max(12px,var(--safe-left));padding-right:max(12px,var(--safe-right));bottom:max(10px,var(--safe-bottom))}
 #overlay{padding-left:max(12px,var(--safe-left));padding-right:max(12px,var(--safe-right))}
-@container gameViewport (max-height:500px) and (min-width:621px){#hud{padding-top:max(6px,var(--safe-top));padding-left:max(10px,var(--safe-left));padding-right:max(10px,var(--safe-right))}.fullscreen-help .rotation-card{padding:12px 20px}.fullscreen-help-icon{font-size:24px}.fullscreen-help .rotation-card p{font-size:12px;margin:4px 0 8px}.fullscreen-help .rotation-card h2{font-size:19px}}
+@container gameViewport (max-height:500px) and (min-width:621px){#hud{padding-top:max(6px,var(--safe-top));padding-left:max(10px,var(--safe-left));padding-right:max(10px,var(--safe-right))}}
 
 /* Match absolute HUD and buttons to the same dynamic viewport as the canvas. */
-body{position:fixed;inset:0;width:100%;height:100%;height:100dvh}html:fullscreen body{height:100%}.fullscreen-control:disabled,.fullscreen-lobby:disabled{cursor:default;opacity:.85}
+body{position:fixed;inset:0;width:100%;height:100%;height:100dvh}
 
-/* Responsive landscape fallback. All UI shares the rotated coordinate system.
-   Body is never rotated, so visual viewport and safe-area data remain physical. */
+/* Native phone orientation and safe-area layout. */
 #gameShell{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#0b1729;container-name:gameViewport;container-type:size;
  --safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px)}
-#gameShell.rotated{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);
- --safe-top:env(safe-area-inset-right,0px);--safe-right:env(safe-area-inset-bottom,0px);--safe-bottom:env(safe-area-inset-left,0px);--safe-left:env(safe-area-inset-top,0px)}
+
 #gameShell #stage{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none}
 #gameShell #hud{padding-top:max(8px,var(--safe-top));padding-left:max(10px,var(--safe-left));padding-right:max(10px,var(--safe-right))}
 #gameShell .touch{padding-left:max(12px,var(--safe-left));padding-right:max(12px,var(--safe-right));bottom:max(10px,var(--safe-bottom))}
-#portraitToggle[hidden]{display:none!important}
+
 .store-back{display:inline-flex;color:#a8e5d6;text-decoration:none;font-size:10px;font-weight:900;letter-spacing:.7px;margin:0 0 8px;padding:5px 7px;border:1px solid #7da4a55e;border-radius:5px;width:max-content}.store-back:focus-visible{outline:2px solid #ffdba2}
 @container gameViewport (max-height:500px){.store-back{font-size:9px;margin-bottom:4px;padding:3px 5px}.lobby-brand h1{margin:8px 0 7px}.lobby-brand p{margin:5px 0 6px}.lobby .record-label{margin-top:4px}.audio-settings{gap:4px}.audio-settings button{font-size:9px;padding:3px 6px}.lobby .quality-row{margin-top:3px}}
+
+.native-rotate-tip{display:none;color:#b5d7d7;text-align:center;margin-top:9px;font-size:11px;line-height:1.4}
+@container gameViewport (orientation:portrait){.native-rotate-tip{display:block}}
