@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101a25">
+<meta name="color-scheme" content="dark">
+<title>VANTA HORIZON — Anti Gravity Championship</title>
+<link rel="icon" type="image/svg+xml" href="assets/brand/vanta-mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="vh-icon-library" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false"><defs><symbol id="vh-surge" viewBox="0 0 24 24"><path d="M3 17 12 4l-1 8h10l-9 11 1-7H3Z"/><path d="m5 21 3-4"/></symbol><symbol id="vh-brake" viewBox="0 0 24 24"><path d="M4 5 12 12 20 5M4 11l8 7 8-7"/><path d="M7 20h10"/></symbol><symbol id="vh-steer" viewBox="0 0 24 24"><path d="M7 6 1 12l6 6M17 6l6 6-6 6M9 12h6"/></symbol><symbol id="vh-pad" viewBox="0 0 24 24"><path d="m4 16 8-8 8 8M4 10l8-8 8 8M5 21h14"/></symbol><symbol id="vh-arrow-up-right" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol><symbol id="vh-arrow-left" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></symbol><symbol id="vh-chevron-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="vh-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="vh-double-left" viewBox="0 0 24 24"><path d="m12 5-7 7 7 7M19 5l-7 7 7 7"/></symbol><symbol id="vh-double-right" viewBox="0 0 24 24"><path d="m5 5 7 7-7 7m7-14 7 7-7 7"/></symbol><symbol id="vh-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol><symbol id="vh-centre" viewBox="0 0 24 24"><path d="m12 3 9 9-9 9-9-9 9-9Z"/><path d="M9 12h6m-3-3v6"/></symbol><symbol id="vh-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8-13-8Z" fill="currentColor" stroke="none"/></symbol><symbol id="vh-pause" viewBox="0 0 24 24"><path d="M8 4v16m8-16v16" stroke-width="3.2"/></symbol><symbol id="vh-restart" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 1-2.3-4.9L21 9M21 3v6h-6"/></symbol><symbol id="vh-timer" viewBox="0 0 24 24"><path d="M9 2h6m-3 1v3m6 1 2-2M12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 3v5l3 2"/></symbol><symbol id="vh-circuits" viewBox="0 0 24 24"><path d="M3 4h7v6H3V4Zm11 0h7v6h-7V4ZM3 14h7v6H3v-6Zm11 0h7v6h-7v-6Z"/></symbol><symbol id="vh-brief" viewBox="0 0 24 24"><path d="M5 3h14v18H5V3Zm3 5h8m-8 4h8m-8 4h5"/><path d="M16 3v3h3"/></symbol><symbol id="vh-school" viewBox="0 0 24 24"><path d="m12 2 10 6-10 6L2 8l10-6ZM6 11v5l6 4 6-4v-5m4-3v8"/></symbol><symbol id="vh-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3V9Zm12-1 2 2v4l-2 2m3-11 3 4v6l-3 4"/></symbol><symbol id="vh-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3V9Zm13 0 6 6m0-6-6 6"/></symbol><symbol id="vh-motion" viewBox="0 0 24 24"><path d="m12 2 10 10-10 10L2 12 12 2Z"/><path d="M12 6v3m0 6v3M6 12h3m6 0h3"/></symbol><symbol id="vh-vibration" viewBox="0 0 24 24"><path d="M8 4h8v16H8zM5 8l-2 4 2 4m14-8 2 4-2 4M10 17h4"/></symbol><symbol id="vh-alert" viewBox="0 0 24 24"><path d="M12 2 23 21H1L12 2Z"/><path d="M12 8v6m0 3v1"/></symbol></defs></svg>
+<main id="game-shell" class="shell" tabindex="-1" data-phase="loading" aria-label="VANTA HORIZON anti-gravity racer">
+  <canvas id="world" aria-label="3D racing course"></canvas>
+  <canvas id="screen-fx" aria-hidden="true"></canvas>
+  <div class="cinema-vignette" aria-hidden="true"></div>
+  <div id="impact-fx" class="impact-fx" aria-hidden="true"></div>
+  <div id="boost-fx" class="boost-fx" aria-hidden="true"></div>
+
+  <section id="loading" class="loading overlay" aria-live="polite">
+    <div class="loading-inner">
+      <div class="mark brand-icon"><img alt="" src="assets/brand/vanta-mark.svg"></div>
+      <div class="eyebrow">VANTA / HORIZON</div>
+      <h1>INITIALISING</h1>
+      <p id="loading-status">Constructing Glassline circuit</p>
+      <div class="loading-bar"><span></span></div>
+      <div class="micro" id="loading-name">GLASSLINE  •  WORLD TOUR</div>
+    </div>
+  </section>
+
+  <section id="menu" class="menu overlay hidden" aria-label="Main menu">
+    <div class="menu-gradient"></div>
+    <div class="menu-top"><div class="brand-lockup"><span class="mark brand-icon"><img alt="" src="assets/brand/vanta-mark.svg"></span><span>V<span class="accent">/</span>H</span><span class="micro">RACING SYSTEMS</span></div><div class="menu-build"><span class="live-dot"></span><span id="menu-build">CIRCUIT PASSPORT / WORLD TOUR</span></div></div>
+    <div class="menu-main">
+      <div class="eyebrow"><span class="tiny-line"></span> ANTI-GRAVITY RACING</div>
+      <h1 class="game-logo"><img src="assets/brand/wordmark.svg" alt="VANTA HORIZON"></h1>
+      <h2><span id="menu-track-name">GLASSLINE</span> <span>•</span> <span id="menu-track-env">BASALT CANYON</span></h2>
+      <p id="menu-track-desc" class="menu-desc">Thread the basalt canyons. Catch the surge strips. Own the racing line.</p>
+      <div class="track-stats">
+        <div><strong><span id="menu-distance">3.79</span><span> KM</span></strong><small>CIRCUIT</small></div>
+        <div><strong id="menu-laps">02</strong><small>LAPS</small></div>
+        <div class="level-stat"><button id="difficulty-btn" class="difficulty-select" aria-label="Select race difficulty"><strong id="difficulty-value">STANDARD</strong><small>RACE LEVEL <span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-down"/></svg></span></small></button></div>
+      </div>
+      <div class="menu-circuit-row"><button id="circuit-btn" class="circuit-select" aria-label="Choose circuit"><span id="circuit-index">01 / 10</span><span><strong>SELECT CIRCUIT</strong><small id="passport-count">0 / 10 COMPLETED</small></span><span class="circuit-chevron"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-circuits"/></svg></span></button><button id="brief-btn" class="brief-button" aria-label="Open track briefing"><span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-brief"/></svg></span><strong>TRACK<br>BRIEF</strong></button></div>
+      <div class="menu-actions">
+        <button id="race-btn" class="button button-primary"><span class="action-copy"><strong>START RACE</strong><small id="menu-race-best">6 PILOTS</small></span><span class="button-arrow"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-arrow-up-right"/></svg></span></button>
+        <button id="trial-btn" class="button button-secondary"><span class="action-copy"><strong>TIME TRIAL</strong><small id="menu-trial-best">SOLO RUN</small></span><span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-timer"/></svg></span></button>
+      </div>
+      <div class="menu-controls" id="menu-controls">A / D or ← / → <b>STEER</b> &nbsp;•&nbsp; SPACE <b>SURGE</b> &nbsp;•&nbsp; S / ↓ <b>BRAKE</b></div>
+    </div>
+    <button id="vehicle-btn" class="vehicle-card" aria-label="Choose racecraft"><div class="vehicle-rule"></div><span class="micro" id="vehicle-number">VX-07 / VANTA</span><strong id="vehicle-name">THE APEX SERIES</strong><small>CHANGE CRAFT</small></button>
+    <div class="menu-audio"><button class="sound-toggle school-open" id="training-btn" aria-label="Open pilot school"><span class="school-mark"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-school"/></svg></span><span>SCHOOL</span></button><button class="sound-toggle" id="menu-sound" aria-label="Toggle audio"><span class="sound-icon"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-sound"/></svg></span><span>AUDIO ON</span></button><button class="sound-toggle mix-open" id="menu-mix" aria-label="Open audio mixer">MIX</button><button class="sound-toggle pilot-open" id="menu-pilot" aria-label="Open pilot setup">SETUP</button></div>
+  </section>
+
+  <section id="training-guide" class="school overlay hidden" role="dialog" aria-label="Pilot school" aria-modal="true">
+    <div class="school-panel">
+      <header class="school-header"><div><div class="eyebrow"><span class="tiny-line"></span> VANTA / FLIGHT ACADEMY</div><h1>PILOT SCHOOL<span class="accent">.</span></h1></div><button id="school-back" class="button button-secondary">GARAGE</button></header>
+      <p id="school-intro" class="school-intro">The craft drives itself. Learn to guide the racing line.</p>
+      <div class="school-grid">
+        <article><span class="school-icon"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-steer"/></svg></span><div><small>01 / CONTROL</small><strong>STEER</strong><b id="school-steer">A / D or ← / →</b><p>Small corrections keep you off the rail.</p></div></article>
+        <article><span class="school-icon"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-brake"/></svg></span><div><small>02 / ATTITUDE</small><strong>AIRBRAKE</strong><b id="school-brake">HOLD S / ↓</b><p>Brake before tight curves for a stable line.</p></div></article>
+        <article><span class="school-icon"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-surge"/></svg></span><div><small>03 / PROPULSION</small><strong>SURGE</strong><b id="school-surge">HOLD SPACE</b><p>Release to recover energy. Boost on straights.</p></div></article>
+        <article><span class="school-icon pad-glyph"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-pad"/></svg></span><div><small>04 / RECOVERY</small><strong>SURGE STRIP</strong><b>LINE UP WITH CHEVRONS</b><p>Recharge energy, repair hull, gain speed.</p></div></article>
+      </div>
+      <div class="school-bottom"><div><strong id="school-course">GLASSLINE / SOLO PRACTICE</strong><small>REAL PHYSICS · NO RACE RECORDS AFFECTED</small></div><button id="school-start" class="button button-primary"><span>START PRACTICE</span><span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-arrow-up-right"/></svg></span></button></div>
+    </div>
+  </section>
+  <section id="training-result" class="school overlay hidden" role="dialog" aria-label="Pilot school results" aria-modal="true">
+    <div class="school-panel school-result">
+      <header class="school-header"><div><div id="school-result-kicker" class="eyebrow">VANTA / FLIGHT ACADEMY</div><h1 id="school-result-title">FLIGHT CHECK<span class="accent">.</span></h1></div><button id="school-result-back" class="button button-secondary">GARAGE</button></header>
+      <div class="school-cert"><strong id="school-result-score">00/04</strong><div><b id="school-result-sub">SKILLS VERIFIED</b><small id="school-result-stats">SOLO PRACTICE</small></div></div>
+      <div id="school-result-grid" class="school-result-grid" aria-label="Practice skills"></div>
+      <div class="school-result-actions"><button id="school-race" class="button button-primary"><span>START RACE</span><span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-arrow-up-right"/></svg></span></button><button id="school-retry" class="button button-secondary"><span>PRACTISE AGAIN</span><span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-restart"/></svg></span></button></div>
+      <div class="school-footer">PRACTICE DOES NOT AFFECT RECORDS, GHOSTS OR CHAMPIONSHIP POINTS</div>
+    </div>
+  </section>
+
+  <section id="difficulty" class="difficulty overlay hidden" role="dialog" aria-label="Race difficulty" aria-modal="true">
+    <div class="difficulty-panel">
+      <header class="difficulty-header"><div><div class="eyebrow"><span class="tiny-line"></span> VANTA / RACE CONFIGURATION</div><h1>CHOOSE YOUR <span class="accent">LEVEL.</span></h1></div><button id="difficulty-back" class="button button-secondary">RETURN</button></header>
+      <div class="level-grid" aria-label="Difficulty levels">
+        <button class="level-card" data-level="rookie" aria-pressed="false"><span class="level-glyph" aria-hidden="true"><i></i><i></i><i></i></span><strong>ROOKIE</strong><small>Learn the circuits</small><p>More forgiving rivals. Same track, steering and hover physics.</p><span class="level-state">SELECT</span></button>
+        <button class="level-card" data-level="standard" aria-pressed="true"><span class="level-glyph" aria-hidden="true"><i></i><i></i><i></i></span><strong>STANDARD</strong><small>World Tour balance</small><p>Original six-pilot competition and championship difficulty.</p><span class="level-state">SELECTED</span></button>
+        <button class="level-card" data-level="expert" aria-pressed="false"><span class="level-glyph" aria-hidden="true"><i></i><i></i><i></i></span><strong>EXPERT</strong><small>Race the fastest</small><p>Stronger rivals and sharper racecraft. Same physical limits.</p><span class="level-state">SELECT</span></button>
+      </div>
+      <div class="difficulty-foot">FREE RACE RECORDS ARE SEPARATE BY LEVEL · TIME TRIAL SHARED · CHAMPIONSHIP IS ALWAYS STANDARD</div>
+    </div>
+  </section>
+
+  <section id="circuits" class="circuits overlay hidden" aria-label="Select circuit">
+    <div class="circuits-header"><div><div class="eyebrow" id="passport-kicker">VANTA / STANDARD PASSPORT</div><h1>THE WORLD TOUR<span class="accent">.</span></h1></div><div class="circuit-header-actions"><button id="championship-btn" class="button button-primary">CHAMPIONSHIP</button><button id="close-circuits" class="button button-secondary">GARAGE</button></div></div>
+    <div id="circuit-grid" class="circuit-grid"></div>
+    <div class="circuits-footer"><span id="passport-summary">0 / 10 COURSES COMPLETED</span><span id="passport-footer">STANDARD + TIME TRIAL · LOCAL RECORDS</span></div>
+  </section>
+  <section id="briefing" class="briefing overlay hidden" aria-label="Track briefing">
+    <header class="brief-header"><div class="brief-heading"><img id="brief-emblem" class="brief-emblem" src="assets/brand/circuits/glassline.svg" alt=""><div><div class="eyebrow" id="brief-kicker">VANTA / TRACK INTELLIGENCE</div><h1 id="brief-title">GLASSLINE</h1></div></div><div class="brief-header-actions"><button id="brief-layer-btn" class="button button-secondary" aria-label="Switch map to full surge pace guide" aria-pressed="false">PACE MAP</button><button id="brief-level" class="button button-secondary" aria-label="Select race difficulty"><span class="vh-label">STANDARD</span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-down"/></svg></button><button id="brief-back" class="button button-secondary">GARAGE</button></div></header>
+    <div class="brief-body">
+      <div class="brief-geometry">
+        <div class="brief-panel-head"><span>COURSE GEOMETRY</span><span id="brief-lap">3.79 KM · 2 LAPS</span></div>
+        <div id="brief-map" class="brief-map"></div>
+        <div id="brief-map-caption" class="brief-map-caption"><span id="brief-zone-legend"><i></i> SURGE PAD</span><span id="brief-zone-markers">①–⑥ SECTORS · ARROW = START</span><span id="brief-pace-legend" class="pace-legend hidden"><b><i></i> BRAKE</b><b><i></i> BEND</b><b><i></i> OPEN</b></span><span id="brief-pace-markers" class="hidden"><i></i> SURGE PAD</span></div>
+        <div id="brief-elevation" class="brief-elevation"></div>
+        <div id="brief-sector-list" class="brief-sector-list"></div>
+      </div>
+      <div class="brief-intel">
+        <div class="brief-panel-head"><span>DRIVE TELEMETRY</span><span id="brief-difficulty"></span></div>
+        <div id="brief-metrics" class="brief-metrics"></div>
+        <div class="brief-panel-head"><span>ENVIRONMENT ZONES</span><span>RELATIVE TO BASE</span></div>
+        <div id="brief-zones" class="brief-zones"></div>
+        <div class="brief-actions"><button id="brief-race" class="button button-primary"><span class="action-copy"><strong>RACE</strong><small id="brief-race-best">6 PILOTS</small></span><span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-arrow-up-right"/></svg></span></button><button id="brief-trial" class="button button-secondary"><span class="action-copy"><strong>TIME TRIAL</strong><small id="brief-trial-best">SOLO RUN</small></span><span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-timer"/></svg></span></button><button id="brief-replay" class="button button-secondary hidden" aria-label="Watch saved best replay"><span class="action-copy"><strong>REPLAY</strong><small id="brief-replay-best">BEST</small></span><span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-play"/></svg></span></button></div>
+      </div>
+    </div>
+    <div id="brief-footer" class="brief-footer">LIVE COURSE DATA · HEIGHT &amp; HAZARD SECTIONS MATCH THE ACTUAL RACE SIMULATION</div>
+  </section>
+  <section id="championship" class="championship overlay hidden" aria-label="World championship">
+    <header class="tour-header"><div><div class="eyebrow">VANTA / GLOBAL GRAND PRIX</div><h1>CHAMPIONSHIP<span class="accent">.</span></h1></div><button id="tour-back" class="button button-secondary">CIRCUITS</button></header>
+    <div class="tour-body"><div class="tour-info"><div class="tour-big"><span id="tour-points">00</span><small>/ 100 POINTS</small></div><p id="tour-message">Race all ten circuits, collect points for your finish position and earn the World Champion trophy.</p><div class="tour-progress"><span id="tour-bar"></span></div><p id="tour-stage-label"></p><div class="tour-award" id="tour-award"></div><button id="tour-start" class="button button-primary">START TOUR</button><button id="tour-reset" class="button button-secondary hidden">NEW TOUR</button></div><div id="tour-stage-list" class="tour-stage-list"></div></div>
+    <div class="tour-footer">POSITION POINTS: 01 · 10 &nbsp; 02 · 7 &nbsp; 03 · 5 &nbsp; 04 · 3 &nbsp; 05 · 2 &nbsp; 06 · 1 &nbsp; / &nbsp; LOCAL PROGRESS SAVED AFTER EACH FINISH</div>
+  </section>
+  <section id="fleet" class="fleet overlay hidden" aria-label="Racecraft garage">
+    <header class="tour-header"><div><div class="eyebrow">VANTA / APEX RACE SYSTEMS</div><h1>THE GARAGE<span class="accent">.</span></h1></div><button id="fleet-back" class="button button-secondary">RETURN</button></header>
+    <div id="fleet-grid" class="fleet-grid"></div><div class="tour-footer">SIX UNIQUE CHASSIS &amp; ENGINE VOICES / COMPETITIVE HANDLING IDENTICAL</div>
+  </section>
+  <section id="hud" class="hud hidden" aria-label="Race heads-up display">
+    <header class="race-header">
+      <div class="hud-left">
+        <div id="position-label" class="position-label micro">POSITION</div>
+        <div class="position-value"><span id="rank-value">06</span><span id="rank-total">/ 06</span></div>
+        <div class="lapline"><span class="micro">LAP</span><span id="lap-value">01 / 02</span></div>
+      </div>
+      <div class="hud-center">
+        <div class="sector-label"><span class="sector-dash"></span><span id="sector-value">LAUNCH DECK</span><span class="sector-dash"></span></div>
+        <div class="progress-track"><div id="race-progress"></div><i></i></div>
+        <div id="turn-advice" class="turn-advice hidden"></div><div id="condition" class="condition hidden"></div><div id="ghost-delta" class="ghost-delta hidden"></div>
+      </div>
+      <div class="hud-right">
+        <div class="micro">RACE TIME</div>
+        <div id="race-time" class="race-time">00:00.00</div>
+        <div class="best-lap"><span class="micro">BEST LAP</span> <span id="best-lap">—:——.——</span></div>
+        <button id="pause-btn" class="icon-button" aria-label="Pause race"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-pause"/></svg></button>
+      </div>
+    </header>
+
+    <div class="course-map">
+      <svg id="minimap" viewBox="0 0 114 108" aria-label="Circuit minimap"><path id="map-track-shadow"></path><path id="map-track"></path><circle id="map-start" r="3.1"></circle><g id="map-rivals"></g><circle id="map-ghost" r="4.4" class="hidden" aria-label="Best ghost position"></circle><circle id="map-player-ring" r="5.5"></circle><circle id="map-player" r="3.4"></circle></svg>
+      <div class="micro" id="map-name">GLASSLINE</div>
+    </div>
+
+    <aside id="training-coach" class="training-coach hidden" aria-label="Practice coach">
+      <div class="coach-head"><span>FLIGHT CHECK</span><b id="coach-step">01/04</b></div>
+      <strong id="coach-title">STEERING</strong><b id="coach-instruction" aria-live="polite">HOLD A / ← THEN RIGHT</b>
+      <div id="coach-detail">LEFT ○ RIGHT ○</div><div class="coach-progress"><span id="coach-fill"></span></div>
+    </aside>
+    <div id="event-callout" class="event-callout hidden"><span class="event-icon"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-pad"/></svg></span><div><strong id="event-title">SURGE STRIP</strong><span id="event-sub">ENERGY +31%</span></div></div>
+    <div id="pad-hint" class="pad-hint hidden"><span id="pad-arrow"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-double-left"/></svg></span><div><span>SURGE STRIP</span><b id="pad-distance">60 M</b></div><span id="pad-side">LEFT</span></div>
+    <div id="traffic-left" class="traffic-signal traffic-left hidden" role="img" aria-label="Nearby rival on left" data-level="near"><svg viewBox="0 0 16 28" aria-hidden="true"><path d="M12 2 2 14 12 26M16 7 10 14 16 21"/></svg><div><b id="traffic-left-side">LEFT</b><small id="traffic-left-level">NEAR</small></div></div>
+    <div id="traffic-right" class="traffic-signal traffic-right hidden" role="img" aria-label="Nearby rival on right" data-level="near"><svg viewBox="0 0 16 28" aria-hidden="true"><path d="M12 2 2 14 12 26M16 7 10 14 16 21"/></svg><div><b id="traffic-right-side">RIGHT</b><small id="traffic-right-level">NEAR</small></div></div>
+    <div id="countdown" class="countdown hidden" aria-live="polite">3</div><div id="start-lights" class="start-lights hidden" aria-hidden="true" data-count="1"><i></i><i></i><i></i></div><div id="race-intro" class="race-intro hidden"><div id="intro-kicker">CIRCUIT / 01</div><strong id="intro-track">GLASSLINE</strong><small id="intro-meta">3.79 KM · 02 LAPS</small></div>
+
+    <div class="telemetry">
+      <div class="hull-panel">
+        <div class="bar-label"><span>HULL</span><strong id="health-value">100%</strong></div>
+        <div class="bar hull-bar"><span id="health-fill"></span><i></i><i></i><i></i></div>
+        <div class="micro" id="hull-note">SYSTEM NOMINAL</div>
+      </div>
+      <div class="speed-panel">
+        <div class="speed-meter"><span id="speed-value">000</span><span>KM/H</span></div>
+        <div class="speed-track"><span id="speed-fill"></span><i></i><i></i><i></i><i></i></div>
+        <div class="drive-mode" id="drive-mode">CRUISE</div>
+      </div>
+      <div class="surge-panel">
+        <div class="bar-label"><span>SURGE</span><strong id="energy-value">82%</strong></div>
+        <div class="bar surge-bar"><span id="energy-fill"></span><i></i><i></i><i></i></div>
+        <div class="micro" id="energy-note">SPACE • TO SURGE</div>
+      </div>
+    </div>
+    <div id="controller-neutral" class="controller-neutral hidden" role="status">RELEASE STICK &amp; TRIGGERS TO ARM GAMEPAD</div>
+    <div class="desktop-hint">A / D STEER <b>•</b> SPACE SURGE <b>•</b> S BRAKE <b>•</b> C CAMERA</div>
+  </section>
+
+  <div id="touch-controls" class="touch-controls hidden" aria-label="Touch controls">
+    <div id="joystick" class="joystick" role="group" aria-label="Steer left or right; pull down or diagonal down to airbrake">
+      <div class="joystick-base"></div><span class="joy-arrow left"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-chevron-left"/></svg></span><span class="joy-arrow right"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-chevron-right"/></svg></span><span class="joy-brake-cone" aria-hidden="true"></span><span class="joy-down" aria-hidden="true"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-down"/></svg></span><div class="joystick-inner"></div><div id="joy-knob" class="joy-knob"><span></span></div>
+    </div>
+    <div class="touch-action-group">
+      <button id="brake-btn" class="touch-action brake-btn" aria-label="Airbrake"><span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-brake"/></svg></span><strong>BRAKE</strong></button>
+      <button id="boost-btn" class="touch-action boost-btn" aria-label="Surge boost"><span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-surge"/></svg></span><strong>SURGE</strong></button>
+    </div>
+  </div>
+
+  <section id="pause" class="interstitial overlay hidden" role="dialog" aria-label="Race paused" aria-modal="true">
+    <div class="interstitial-panel">
+      <div class="eyebrow" id="pause-track">GLASSLINE / DIVISION 07</div><h1>PAUSED<span class="accent">.</span></h1><p>Take a moment. The circuit will wait.</p>
+      <div class="pause-grid"><div class="pause-primary-actions"><button id="resume-btn" class="button button-primary"><span>RESUME RACE</span><span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-arrow-up-right"/></svg></span></button>
+      <button id="restart-btn" class="button button-secondary"><span>RESTART</span><span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-restart"/></svg></span></button>
+      <button id="garage-btn" class="button button-secondary"><span>RETURN TO GARAGE</span><span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-arrow-left"/></svg></span></button></div>
+      <div class="pause-preferences"><div class="quality-row"><div class="quality-info"><span>GRAPHICS</span><small id="perf-readout" title="Estimated frame rate from recent live race frames and current render scale">MEASURING IN RACE</small></div><div class="view-options"><button id="camera-btn" type="button" aria-label="Change camera view">CAM: CHASE</button><button id="quality-btn" aria-label="Cycle graphics quality">AUTO</button></div></div><div class="pause-audio"><button id="pause-sound" class="sound-toggle"><span class="sound-icon"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-sound"/></svg></span><span>AUDIO ON</span></button><button class="sound-toggle mix-open" id="pause-mix" aria-label="Open audio mixer">MIX</button><button class="sound-toggle pilot-open" id="pause-pilot" aria-label="Open pilot setup">SETUP</button></div></div></div>
+    </div>
+  </section>
+
+  <section id="pilot-setup" class="pilot-setup overlay hidden" role="dialog" aria-label="Pilot setup" aria-modal="true">
+    <header class="pilot-header"><div><div class="eyebrow"><span class="tiny-line"></span> VANTA / CONTROL SYSTEMS</div><h1>PILOT SETUP<span class="accent">.</span></h1></div><div class="pilot-header-actions"><button id="pilot-reset" class="button button-secondary">DEFAULTS</button><button id="pilot-back" class="button button-secondary">RETURN <span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-arrow-left"/></svg></span></button></div></header>
+    <div class="pilot-grid">
+      <article class="pilot-card pilot-response">
+        <div class="pilot-card-title"><div><small>01 / ANALOG INPUT</small><h2>STEERING RESPONSE</h2></div><svg class="pilot-chart" viewBox="0 0 70 45" aria-hidden="true"><path d="M4 4V41H66" class="pilot-axis"/><path d="M4 41L66 4" class="pilot-reference"/><path id="pilot-curve"/></svg></div>
+        <p id="pilot-curve-detail">Linear response, familiar control.</p>
+        <div class="pilot-options" role="group" aria-label="Analog steering response"><button data-pref="response" data-choice="precision" aria-pressed="false">PRECISION</button><button data-pref="response" data-choice="standard" aria-pressed="true">STANDARD</button><button data-pref="response" data-choice="direct" aria-pressed="false">DIRECT</button></div>
+        <small class="pilot-card-foot">TOUCH & GAMEPAD · FULL STEERING RANGE RETAINED</small>
+      </article>
+      <article class="pilot-card pilot-hand">
+        <div class="pilot-card-title"><div><small>02 / TOUCH LAYOUT</small><h2>STEERING HAND</h2></div><svg class="pilot-layout-preview" viewBox="0 0 98 45" aria-hidden="true"><rect x="1" y="2" width="96" height="41" rx="3"/><path d="M39 13H59M49 9V17" class="pilot-layout-road"/><g id="pilot-layout-g"><circle cx="16" cy="29" r="10" class="pilot-layout-stick"/><circle cx="16" cy="29" r="4" class="pilot-layout-dot"/><circle cx="82" cy="29" r="9" class="pilot-layout-boost"/><circle cx="65" cy="32" r="5" class="pilot-layout-brake"/></g></svg></div>
+        <p id="pilot-hand-detail">Steer on the left, surge and brake on the right.</p>
+        <div class="pilot-options" role="group" aria-label="Touch steering hand"><button data-pref="hand" data-choice="left" aria-pressed="true">LEFT STICK</button><button data-pref="hand" data-choice="right" aria-pressed="false">RIGHT STICK</button></div>
+        <small class="pilot-card-foot">DOWN & DIAGONAL DOWN ALSO AIRBRAKE</small>
+      </article>
+      <article class="pilot-card">
+        <div class="pilot-card-title"><div><small>03 / COMFORT</small><h2>VISUAL MOTION</h2></div><span class="pilot-symbol"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-motion"/></svg></span></div>
+        <p id="pilot-motion-detail">Follows device motion preference.</p>
+        <div class="pilot-options" role="group" aria-label="Visual motion preference"><button data-pref="motion" data-choice="system" aria-pressed="true">SYSTEM</button><button data-pref="motion" data-choice="low" aria-pressed="false">LOW MOTION</button></div>
+        <small class="pilot-card-foot">STABLE LENS · REDUCES FLASH & SPEED STREAKS</small>
+      </article>
+      <article class="pilot-card">
+        <div class="pilot-card-title"><div><small>04 / FEEDBACK</small><h2>VIBRATION</h2></div> <span class="pilot-symbol" id="pilot-vibe-symbol"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-vibration"/></svg></span></div>
+        <p id="pilot-vibe-detail">Brief pulses on contact and surge, if supported.</p>
+        <div class="pilot-options" role="group" aria-label="Vibration feedback"><button data-pref="haptics" data-choice="true" aria-pressed="true">ON</button><button data-pref="haptics" data-choice="false" aria-pressed="false">OFF</button></div>
+        <small class="pilot-card-foot" id="pilot-vibe-status">DEVICE SUPPORT REQUIRED</small>
+      </article>
+    </div>
+    <footer class="pilot-footer">PERSONAL CONTROL PREFERENCES · SAME RACE PHYSICS AND RECORD RULES</footer>
+  </section>
+
+  <section id="mixer" class="interstitial overlay hidden" role="dialog" aria-label="Audio mixer" aria-modal="true">
+    <div class="interstitial-panel mix-panel">
+      <div class="eyebrow">VANTA / AUDIO TELEMETRY</div><h1>AUDIO MIX<span class="accent">.</span></h1>
+      <div id="mix-status" class="mix-status">MASTER AUDIO ENABLED</div>
+      <div class="mix-sliders">
+        <label><span>MASTER</span><input id="mix-master" type="range" min="0" max="100" value="93" aria-label="Master audio volume"><output id="mix-master-value">93%</output></label>
+        <label><span>MUSIC</span><input id="mix-music" type="range" min="0" max="100" value="74" aria-label="Music volume"><output id="mix-music-value">74%</output></label>
+        <label><span>ENGINES</span><input id="mix-engine" type="range" min="0" max="100" value="74" aria-label="Engine and wind volume"><output id="mix-engine-value">74%</output></label>
+        <label><span>EFFECTS</span><input id="mix-effects" type="range" min="0" max="100" value="86" aria-label="Sound effects volume"><output id="mix-effects-value">86%</output></label>
+      </div>
+      <div class="mix-buttons"><button id="mix-back" class="button button-primary">RETURN</button><button id="mix-reset" class="button button-secondary">DEFAULTS</button></div>
+    </div>
+  </section>
+
+  <section id="result" class="result overlay hidden" aria-label="Race result">
+    <div class="result-gradient"></div>
+    <div class="result-panel">
+      <div class="eyebrow" id="result-kicker">GLASSLINE / RACE COMPLETE</div>
+      <h1 id="result-title">VICTORY<span class="accent">.</span></h1>
+      <div class="result-rank"><span id="result-rank">01</span><small id="result-rank-label">OF SIX PILOTS</small></div>
+      <div id="tour-result" class="tour-result hidden"></div>
+      <div class="result-medals"><div id="new-record" class="record-pill hidden">◆ NEW PERSONAL BEST</div><div id="medal-pill" class="medal-pill hidden"></div></div>
+      <div class="result-grid">
+        <div><small id="result-time-label">RACE TIME</small><strong id="result-time">00:00.00</strong></div>
+        <div><small>BEST LAP</small><strong id="result-lap">00:00.00</strong></div>
+        <div><small>TOP SPEED</small><strong id="result-speed">000<span> KM/H</span></strong></div>
+        <div><small>SURGE STRIPS</small><strong id="result-pads">00</strong></div>
+      </div>
+      <div id="result-detail" class="result-detail"></div>
+      <div class="result-actions">
+        <button id="again-btn" class="button button-primary"><span>RACE AGAIN</span><span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-arrow-up-right"/></svg></span></button>
+        <button id="result-garage" class="button button-secondary"><span>GARAGE</span><span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-arrow-left"/></svg></span></button>
+      </div>
+    </div>
+    <button id="replay-btn" class="button button-secondary analysis-btn replay-btn hidden" aria-label="Watch race replay">WATCH REPLAY <span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-play"/></svg></span></button>
+    <button id="analysis-btn" class="button button-secondary analysis-btn" aria-label="View sector timing analysis">SECTOR ANALYSIS <span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-arrow-up-right"/></svg></span></button>
+    <div class="result-tag"><div class="mark brand-icon"><img alt="" src="assets/brand/vanta-mark.svg"></div> VANTA / HORIZON</div>
+  </section>
+  <section id="replay" class="replay overlay hidden" aria-label="Time trial replay">
+    <header class="replay-header">
+      <div class="replay-heading"><div class="eyebrow"><i></i> VANTA / FLIGHT RECORDER</div><h1>REPLAY<span class="accent">.</span></h1><div id="replay-course"></div></div>
+      <div class="replay-header-actions"><button id="replay-source" class="button button-secondary hidden" aria-label="Switch between last run and personal best" aria-pressed="false">LAST RUN</button><button id="replay-back" class="button button-secondary">EXIT REPLAY <span><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-arrow-left"/></svg></span></button></div>
+    </header>
+    <aside class="replay-telemetry">
+      <small id="replay-sector"></small><div class="replay-velocity"><strong id="replay-speed">000</strong><span>KM/H</span></div>
+      <div class="replay-resources"><span>HULL <b id="replay-health">100%</b></span><span>ENERGY <b id="replay-energy">00%</b></span><span id="replay-field" class="hidden">POS <b id="replay-rank">06/06</b></span></div>
+      <div id="replay-input">DRIVE</div>
+    </aside>
+    <footer class="replay-transport">
+      <div class="replay-timing"><strong id="replay-time">00:00.00</strong><div class="replay-legend"><span>■ SURGE</span><span>■ AIRBRAKE</span><span>│ LAP</span></div><small id="replay-duration">00:00.00</small></div>
+      <div id="replay-scrub" tabindex="0" role="slider" aria-label="Replay timeline" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+        <div class="replay-rail"><svg viewBox="0 0 1000 24" preserveAspectRatio="none" aria-hidden="true"><path id="replay-surge-bands" transform="translate(0 6)"/><path id="replay-brake-bands" transform="translate(0 18)"/><path id="replay-sector-ticks"/><path id="replay-lap-tick"/></svg><div class="replay-progress"></div><div class="replay-playhead"></div></div>
+      </div>
+      <div class="replay-buttons"><button id="replay-play" class="button button-primary"><svg class="vh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vh-pause"/></svg><span class="vh-label">PAUSE</span></button><button id="replay-camera" class="button button-secondary">CAM: CHASE</button><button id="replay-rate" class="button button-secondary" aria-label="Change playback speed">1×</button><span class="replay-note" id="replay-note">RECORDED 10 HZ · RECONSTRUCTED FLIGHT</span></div>
+    </footer>
+  </section>
+  <section id="analysis" class="analysis overlay hidden" aria-label="Race sector timing analysis">
+    <header class="analysis-header"><div><div id="analysis-kicker" class="eyebrow"></div><h1>THE DEBRIEF<span class="accent">.</span></h1></div><div class="analysis-actions"><button id="analysis-toggle" class="button button-secondary hidden" aria-label="Switch timing comparison" aria-pressed="false">VS PB</button><button id="analysis-back" class="button button-secondary">RETURN TO RESULT</button></div></header>
+    <div class="analysis-body"><div id="analysis-overview" class="analysis-overview"></div><div class="analysis-board"><div class="analysis-table-head"><span id="analysis-col0">TRACK SECTOR</span><span id="analysis-col1">LAP 01</span><span id="analysis-col2">LAP 02</span><span id="analysis-col3">Δ LAP 02</span></div><div id="analysis-rows" class="analysis-rows"></div><div class="analysis-legend"><i></i><b id="analysis-legend-left">FASTEST OF TWO LAPS</b><span id="analysis-legend-right">Δ = LAP 02 − LAP 01</span></div></div></div>
+    <div id="analysis-footer" class="analysis-footer">TIMING FROM ACTUAL SECTOR CROSSINGS · LAUNCH TIME EXCLUDED FROM LAP AND SECTOR TOTALS</div>
+  </section>
+  <section id="error" class="interstitial overlay hidden" aria-label="Graphics error">
+    <div class="interstitial-panel"><div class="eyebrow">GRAPHICS SYSTEM</div><h1><span id="error-title">LINK LOST</span><span class="accent">.</span></h1><p id="error-message" aria-live="polite">3D graphics could not initialise. VANTA requires WebGL 2.</p>
+      <div id="browser-help" class="browser-help hidden">
+        <p>Open this game in Safari or Chrome with hardware graphics enabled. If you are using an in-app browser, copy the link and open it directly in your browser.</p>
+        <label for="playtest-url">YOUR GAME LINK</label><input id="playtest-url" type="url" readonly aria-label="Game link" spellcheck="false">
+        <p id="copy-status" role="status" class="copy-status"></p>
+      </div>
+      <div class="error-actions"><button id="copy-playtest" class="button button-secondary hidden">COPY LINK</button><button id="reload-btn" class="button button-primary">RELOAD</button></div>
+    </div>
+  </section>
+  <noscript><div class="noscript">JavaScript is required for this 3D racer.</div></noscript>
+</main>
+<script type="module" src="game.js"></script>
+</body>
+</html>

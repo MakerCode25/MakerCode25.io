@@ -19,3 +19,4 @@ Play via GitHub Pages. No build step, pure static HTML/JS.
 - `mergetown/` — Merge Town, clean simple number-merge puzzle (HTML/CSS/JS)
 - `huarongtown/` — Huarong Town, premium sliding-block escape puzzle, 30 guaranteed-solvable levels (HTML/CSS/JS)
 - `skyforge-run/` — Skyforge Run: Ascension, 2.5D English-language endless arcade roguelite (Three.js/Canvas2D), fixed landscape phone layout with Rotation Lock
+- `vanta-horizon/` — VANTA HORIZON, 3D anti-gravity racing (Three.js/WebGL2), 10 distinct circuits, 6 racecraft, World Championship, time trials, original music, phone + PC + gamepad controls.
