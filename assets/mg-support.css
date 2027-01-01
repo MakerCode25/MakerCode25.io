@@ -1,0 +1,32 @@
+/* MakerGame voluntary tips and player issue reports. No payment scripts or credentials. */
+a.mg-support-link {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  gap: .42em; flex: 0 0 auto; align-self: center;
+  min-height: 36px; padding: 7px 12px; max-width: 100%;
+  font: 700 12px/1.15 system-ui, -apple-system, sans-serif; letter-spacing: .015em;
+  text-decoration: none; text-transform: none; white-space: nowrap;
+  color: #ffe3a1; background: #243044; border: 1px solid #d8aa55;
+  border-radius: 7px; box-shadow: 0 2px 8px #10151c40;
+  cursor: pointer; pointer-events: auto; touch-action: manipulation;
+}
+a.mg-support-link svg { width: 15px; height: 15px; flex: 0 0 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+a.mg-support-link:hover { background: #37445a; color: #fff2cb; border-color: #ffe3a1; }
+a.mg-support-link:focus-visible { outline: 2px solid #fff2cb; outline-offset: 3px; }
+a.mg-support-link.mg-report-link { color:#b8e4fa; background:#23344a; border-color:#5487ad; }
+a.mg-support-link.mg-report-link:hover { color:#fff; background:#354e68; border-color:#9edbff; }
+.mg-support-actions { display:inline-flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; flex:0 0 auto; max-width:100%; pointer-events:auto; }
+.mg-card-actions { display:flex; align-items:center; margin-top:7px; gap:6px; flex-wrap:wrap; justify-content:center; }
+.mg-card-actions > button { flex:1 1 90px; width:auto !important; min-width:0; margin-top:0 !important; }
+.mg-card-actions .mg-support-actions { flex:0 1 auto; }
+#titleWrap .title-tools { flex-wrap:wrap; gap:6px; }
+.top .mg-support-actions { flex-wrap:nowrap; }
+.mg-sky-actions { display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:5px; }
+.mg-sky-actions .store-back { margin-bottom:0; }
+.mg-sky-actions a.mg-support-link { font-size:10px; padding:4px 5px; min-height:26px; gap:3px; }
+a.mg-support-link.mg-menu { margin: 4px 0; }
+a.mg-support-link.mg-store { min-height: 44px; padding: 9px 15px; }
+a.mg-support-link.mg-compact { min-height: 30px; padding: 5px 9px; font-size: 11px; }
+a.mg-support-link.mg-puzzle { margin: 3px auto; min-height: 44px; }
+.mg-support-panel { display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; margin:24px 0 0; padding:16px; border:1px solid #3c526a; border-radius:8px; color:#c7d5e0; background:#16202d; }
+.mg-support-panel p { margin:0; font:14px/1.5 system-ui,sans-serif; }
+@media (max-height:480px) { a.mg-support-link.mg-menu { min-height:30px; padding:5px 9px; margin:2px 0; font-size:11px; } }

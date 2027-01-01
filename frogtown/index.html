@@ -159,7 +159,8 @@
     #itemBox { width: 70px; height: 70px; } #itemSlot { width: 70px; }
   }
 </style>
-<style id="no-double-tap-zoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}body,button,a,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}canvas{touch-action:none}</style><script id="no-double-tap-zoom-js">document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});document.addEventListener("dblclick",function(e){e.preventDefault()},{passive:false});</script></head>
+<style id="no-double-tap-zoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}body,button,a,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}canvas{touch-action:none}</style><script id="no-double-tap-zoom-js">document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});document.addEventListener("dblclick",function(e){e.preventDefault()},{passive:false});</script><link rel="stylesheet" href="../assets/mg-support.css">
+</head>
 <body>
 <div id="stage">
   <div id="game"></div>
@@ -201,7 +202,7 @@
     <div class="card">
       <p class="howto" id="howto"></p>
       <button class="bigbtn" id="playBtn">PLAY</button>
-      <button class="ghostbtn" id="menuLangBtn">中文</button>
+      <div class="mg-card-actions"><button class="ghostbtn" id="menuLangBtn">中文</button><div class="mg-support-actions"><a class="mg-support-link mg-compact" href="https://buy.stripe.com/14A9ASfPg8nd830ayxbZe00" target="_blank" rel="noopener noreferrer" title="Leave a voluntary tip (opens Stripe Checkout)" aria-label="Support Us — voluntary tip (opens in a new tab)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5 3.7 12.2a5 5 0 0 1 7.1-7.1L12 6.3l1.2-1.2a5 5 0 0 1 7.1 7.1Z"/></svg><span>Support Us</span></a><a class="mg-support-link mg-report-link mg-compact" href="https://github.com/MakerCode25/MakerCode25.io/issues/new?title=%5BFrog%20Town%5D%20&amp;body=%2A%2AGame%20%2F%20page%3A%2A%2A%20Frog%20Town%0A%0A%2A%2AWhat%20happened%3F%2A%2A%0A%0A%2A%2ASteps%20to%20reproduce%3A%2A%2A%0A1.%20%0A2.%20%0A%0A%2A%2AExpected%20result%3A%2A%2A%0A%0A%2A%2ADevice%20and%20browser%20%28optional%29%3A%2A%2A%0A%0A%2A%2AScreenshot%20%28optional%29%3A%2A%2A%0A" target="_blank" rel="noopener noreferrer" title="Report a bug on GitHub (opens in a new tab)" aria-label="Report Issue (opens GitHub in a new tab)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01" stroke-linecap="round"/></svg><span>Report Issue</span></a></div></div>
     </div>
   </div>
 
